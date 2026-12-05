@@ -615,7 +615,7 @@ También se validó que el JAR ejecutable inicia correctamente.
 - Repositorio: `https://github.com/Samuelgo5568/nalam-petshop`
 - Rama de trabajo: `feature/nalam-petshop`
 - Historial: un commit por cada paso del proyecto.
-- Pull request: pendiente de crear.
+- Pull request: https://github.com/Samuelgo5568/nalam-petshop/pull/1
 
 Para clonar y ejecutar:
 
