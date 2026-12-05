@@ -10,15 +10,11 @@ import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
-import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.awt.event.ActionListener;
 
 /**
@@ -26,141 +22,103 @@ import java.awt.event.ActionListener;
  */
 public class LoginView extends JFrame {
 
-    private static final Color FONDO = new Color(243, 244, 246);
-    private static final Color AZUL = new Color(37, 99, 235);
-    private static final Color TEXTO = new Color(31, 41, 55);
-    private static final Color TEXTO_SUAVE = new Color(107, 114, 128);
-    private static final Color ROJO = new Color(185, 28, 28);
-
-    private final JTextField campoCorreo = new JTextField();
+    private final JTextField campoCorreo = UiTheme.campo("usuario@nalam.com");
     private final JPasswordField campoContrasena = new JPasswordField();
-    private final JButton botonIngresar = new JButton("Ingresar");
+    private final JButton botonIngresar = UiTheme.botonPrimario("Ingresar");
     private final JLabel etiquetaMensaje = new JLabel(" ");
 
     public LoginView() {
-        super("Nalam Pet Shop - Inicio de sesion");
+        super("Nalam Pet Shop - Inicio de sesión");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setResizable(false);
-        setSize(450, 520);
+        setSize(780, 470);
         setLocationRelativeTo(null);
-        setLayout(new BorderLayout());
-        getContentPane().setBackground(FONDO);
+        setLayout(new GridBagLayout());
+        getContentPane().setBackground(UiTheme.FONDO);
 
-        add(crearEncabezado(), BorderLayout.NORTH);
-        add(crearFormulario(), BorderLayout.CENTER);
-
+        add(crearTarjeta());
         getRootPane().setDefaultButton(botonIngresar);
     }
 
-    private JPanel crearEncabezado() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBackground(new Color(17, 24, 39));
-        panel.setBorder(new EmptyBorder(30, 34, 26, 34));
+    private JPanel crearTarjeta() {
+        PanelRedondeado tarjeta = new PanelRedondeado(Color.WHITE, UiTheme.BORDE);
+        tarjeta.setLayout(new BoxLayout(tarjeta, BoxLayout.Y_AXIS));
+        tarjeta.setBorder(new EmptyBorder(28, 34, 24, 34));
+        tarjeta.setPreferredSize(new Dimension(370, 380));
 
-        JLabel titulo = new JLabel("Nalam Pet Shop");
-        titulo.setForeground(Color.WHITE);
-        titulo.setFont(new Font("Segoe UI", Font.BOLD, 27));
-        titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel titulo = new JLabel("NALAM PET SHOP");
+        titulo.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        titulo.setForeground(UiTheme.TEAL);
+        titulo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel subtitulo = new JLabel("Sistema de gestion de servicios");
-        subtitulo.setForeground(new Color(148, 163, 184));
+        JLabel subtitulo = new JLabel("Sistema de gestión de servicios");
         subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        subtitulo.setForeground(UiTheme.TEXTO_SUAVE);
+        subtitulo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        panel.add(titulo);
-        panel.add(Box.createRigidArea(new Dimension(0, 6)));
-        panel.add(subtitulo);
+        tarjeta.add(titulo);
+        tarjeta.add(Box.createRigidArea(new Dimension(0, 6)));
+        tarjeta.add(subtitulo);
+        tarjeta.add(Box.createRigidArea(new Dimension(0, 24)));
 
-        return panel;
-    }
+        JPanel formulario = new JPanel();
+        formulario.setLayout(new BoxLayout(formulario, BoxLayout.Y_AXIS));
+        formulario.setOpaque(false);
+        formulario.setAlignmentX(Component.CENTER_ALIGNMENT);
+        formulario.setMaximumSize(new Dimension(300, 220));
 
-    private JPanel crearFormulario() {
-        JPanel contenedor = new JPanel(new GridBagLayout());
-        contenedor.setBackground(FONDO);
-        contenedor.setBorder(new EmptyBorder(26, 34, 34, 34));
+        JLabel labelCorreo = UiTheme.etiquetaCampo("Correo electrónico");
+        labelCorreo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        campoCorreo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        campoCorreo.setMaximumSize(new Dimension(300, 36));
+        campoCorreo.setPreferredSize(new Dimension(300, 36));
 
-        JPanel tarjeta = new JPanel(new GridBagLayout());
-        tarjeta.setBackground(Color.WHITE);
-        tarjeta.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(229, 231, 235)),
-                new EmptyBorder(22, 26, 24, 26)));
+        JLabel labelClave = UiTheme.etiquetaCampo("Contraseña");
+        labelClave.setAlignmentX(Component.LEFT_ALIGNMENT);
+        campoContrasena.setAlignmentX(Component.LEFT_ALIGNMENT);
+        UiTheme.estiloCampo(campoContrasena);
+        campoContrasena.setMaximumSize(new Dimension(300, 36));
+        campoContrasena.setPreferredSize(new Dimension(300, 36));
 
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.gridwidth = 1;
-        gbc.weightx = 1;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.anchor = GridBagConstraints.WEST;
-        gbc.insets = new Insets(0, 0, 4, 0);
+        formulario.add(labelCorreo);
+        formulario.add(Box.createRigidArea(new Dimension(0, 5)));
+        formulario.add(campoCorreo);
+        formulario.add(Box.createRigidArea(new Dimension(0, 14)));
+        formulario.add(labelClave);
+        formulario.add(Box.createRigidArea(new Dimension(0, 5)));
+        formulario.add(campoContrasena);
 
-        JLabel titulo = new JLabel("Iniciar sesion");
-        titulo.setFont(new Font("Segoe UI", Font.BOLD, 19));
-        titulo.setForeground(TEXTO);
-        tarjeta.add(titulo, gbc);
+        tarjeta.add(formulario);
+        tarjeta.add(Box.createRigidArea(new Dimension(0, 8)));
 
-        gbc.gridy++;
-        JLabel ayuda = new JLabel("Ingresa con tu correo y contrasena.");
-        ayuda.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        ayuda.setForeground(TEXTO_SUAVE);
-        gbc.insets = new Insets(0, 0, 20, 0);
-        tarjeta.add(ayuda, gbc);
+        etiquetaMensaje.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        etiquetaMensaje.setForeground(UiTheme.ROJO);
+        etiquetaMensaje.setAlignmentX(Component.CENTER_ALIGNMENT);
+        tarjeta.add(etiquetaMensaje);
+        tarjeta.add(Box.createRigidArea(new Dimension(0, 8)));
 
-        gbc.gridy++;
-        JLabel labelCorreo = new JLabel("Correo electronico");
-        labelCorreo.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        labelCorreo.setForeground(TEXTO);
-        gbc.insets = new Insets(0, 0, 6, 0);
-        tarjeta.add(labelCorreo, gbc);
+        botonIngresar.setAlignmentX(Component.CENTER_ALIGNMENT);
+        botonIngresar.setMaximumSize(new Dimension(300, 40));
+        botonIngresar.setPreferredSize(new Dimension(300, 40));
+        tarjeta.add(botonIngresar);
+        tarjeta.add(Box.createRigidArea(new Dimension(0, 18)));
 
-        gbc.gridy++;
-        campoCorreo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        campoCorreo.setForeground(TEXTO);
-        campoCorreo.setPreferredSize(new Dimension(310, 38));
-        campoCorreo.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(209, 213, 219)),
-                new EmptyBorder(7, 9, 7, 9)));
-        gbc.insets = new Insets(0, 0, 14, 0);
-        tarjeta.add(campoCorreo, gbc);
+        JLabel acceso = new JLabel("Acceso según el rol asignado al usuario");
+        acceso.setFont(new Font("Segoe UI", Font.PLAIN, 10));
+        acceso.setForeground(UiTheme.TEXTO_SUAVE);
+        acceso.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        gbc.gridy++;
-        JLabel labelClave = new JLabel("Contrasena");
-        labelClave.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        labelClave.setForeground(TEXTO);
-        gbc.insets = new Insets(0, 0, 6, 0);
-        tarjeta.add(labelClave, gbc);
+        JLabel roles = new JLabel(
+                "Administrador · Recepcionista · Estilista · Encargado · Cajero · Cliente");
+        roles.setFont(new Font("Segoe UI", Font.PLAIN, 9));
+        roles.setForeground(new Color(156, 163, 175));
+        roles.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        gbc.gridy++;
-        campoContrasena.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        campoContrasena.setForeground(TEXTO);
-        campoContrasena.setPreferredSize(new Dimension(310, 38));
-        campoContrasena.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(209, 213, 219)),
-                new EmptyBorder(7, 9, 7, 9)));
-        gbc.insets = new Insets(0, 0, 14, 0);
-        tarjeta.add(campoContrasena, gbc);
+        tarjeta.add(acceso);
+        tarjeta.add(Box.createRigidArea(new Dimension(0, 4)));
+        tarjeta.add(roles);
 
-        gbc.gridy++;
-        etiquetaMensaje.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        etiquetaMensaje.setForeground(ROJO);
-        gbc.insets = new Insets(0, 0, 14, 0);
-        tarjeta.add(etiquetaMensaje, gbc);
-
-        gbc.gridy++;
-        botonIngresar.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        botonIngresar.setBackground(AZUL);
-        botonIngresar.setForeground(Color.WHITE);
-        botonIngresar.setFocusPainted(false);
-        botonIngresar.setBorderPainted(false);
-        botonIngresar.setOpaque(true);
-        botonIngresar.setPreferredSize(new Dimension(310, 42));
-        botonIngresar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        gbc.insets = new Insets(0, 0, 0, 0);
-        tarjeta.add(botonIngresar, gbc);
-
-        contenedor.add(tarjeta);
-        return contenedor;
+        return tarjeta;
     }
 
     public String getCorreo() {
@@ -177,7 +135,7 @@ public class LoginView extends JFrame {
 
     public void mostrarMensaje(String mensaje, boolean error) {
         etiquetaMensaje.setText(mensaje);
-        etiquetaMensaje.setForeground(error ? ROJO : AZUL);
+        etiquetaMensaje.setForeground(error ? UiTheme.ROJO : UiTheme.TEAL);
     }
 
     public void habilitarIngreso(boolean habilitado) {

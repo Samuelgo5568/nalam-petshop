@@ -2,7 +2,6 @@ package com.nalam.petshop.vista;
 
 import com.nalam.petshop.modelo.Cliente;
 
-import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -18,7 +17,6 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -31,18 +29,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Modulo de gestion de clientes: formulario, tabla y busqueda.
+ * Modulo de gestion de clientes.
  */
 public class ClienteView extends JPanel {
-
-    private static final Color FONDO = new Color(243, 244, 246);
-    private static final Color TARJETA = Color.WHITE;
-    private static final Color TEXTO = new Color(31, 41, 55);
-    private static final Color TEXTO_SUAVE = new Color(107, 114, 128);
-    private static final Color AZUL = new Color(37, 99, 235);
-    private static final Color ROJO = new Color(185, 28, 28);
-    private static final Color VERDE = new Color(21, 128, 61);
-    private static final Color BORDE = new Color(229, 231, 235);
 
     private final JTextField campoIdentificacion = new JTextField();
     private final JTextField campoNombre = new JTextField();
@@ -51,18 +40,18 @@ public class ClienteView extends JPanel {
     private final JTextField campoDireccion = new JTextField();
     private final JTextField campoCorreo = new JTextField();
 
-    private final JButton botonGuardar = crearBoton("Guardar", AZUL, Color.WHITE);
-    private final JButton botonEliminar = crearBoton("Eliminar", ROJO, Color.WHITE);
-    private final JButton botonVerMascotas = crearBoton("Ver mascotas", VERDE, Color.WHITE);
-    private final JButton botonLimpiar = crearBoton("Limpiar", new Color(229, 231, 235), TEXTO);
+    private final JButton botonGuardar = UiTheme.botonPrimario("Guardar");
+    private final JButton botonActualizar = UiTheme.botonContorno("Actualizar");
+    private final JButton botonEliminar = UiTheme.botonPeligro("Eliminar");
+    private final JButton botonLimpiar = UiTheme.botonContorno("Limpiar");
+    private final JButton botonVerMascotas = UiTheme.enlace("Ver mascotas del cliente >");
 
-    private final JTextField campoBusqueda = new JTextField();
-    private final JButton botonBuscar = crearBoton("Buscar", AZUL, Color.WHITE);
-    private final JButton botonVerTodos = crearBoton("Ver todos", new Color(229, 231, 235), TEXTO);
+    private final JTextField campoBusqueda = UiTheme.campo("Buscar por nombre...");
+    private final JButton botonBuscar = UiTheme.botonPrimario("Buscar");
+    private final JButton botonVerTodos = UiTheme.botonContorno("Ver todos");
 
     private final DefaultTableModel modelo = new DefaultTableModel(
-            new Object[]{"ID", "Identificación", "Nombre", "Apellidos",
-                    "Teléfono", "Correo", "Dirección"}, 0) {
+            new Object[]{"ID", "Nombre completo", "Teléfono", "Correo"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -77,9 +66,9 @@ public class ClienteView extends JPanel {
     private Cliente clienteSeleccionado;
 
     public ClienteView() {
-        setLayout(new BorderLayout());
-        setBackground(FONDO);
-        setBorder(new EmptyBorder(24, 28, 24, 28));
+        setLayout(new BorderLayout(0, 16));
+        setBackground(UiTheme.FONDO);
+        setBorder(new EmptyBorder(22, 28, 20, 28));
 
         add(crearEncabezado(), BorderLayout.NORTH);
         add(crearCuerpo(), BorderLayout.CENTER);
@@ -92,27 +81,23 @@ public class ClienteView extends JPanel {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setOpaque(false);
-        panel.setBorder(new EmptyBorder(0, 0, 18, 0));
 
-        JLabel titulo = new JLabel("Gestión de clientes");
-        titulo.setFont(new Font("Segoe UI", Font.BOLD, 26));
-        titulo.setForeground(TEXTO);
+        JLabel titulo = UiTheme.titulo("Gestión de clientes");
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel subtitulo = new JLabel(
-                "Registra, busca y actualiza la información de los clientes de Nalam Pet Shop.");
-        subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        subtitulo.setForeground(TEXTO_SUAVE);
+        JLabel subtitulo = UiTheme.subtitulo(
+                "Administra la información de los clientes de Nalam Pet Shop.");
+        subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         panel.add(titulo);
-        panel.add(Box.createRigidArea(new Dimension(0, 6)));
+        panel.add(Box.createRigidArea(new Dimension(0, 4)));
         panel.add(subtitulo);
         return panel;
     }
 
     private JPanel crearCuerpo() {
-        JPanel cuerpo = new JPanel(new BorderLayout(20, 0));
+        JPanel cuerpo = new JPanel(new BorderLayout(18, 0));
         cuerpo.setOpaque(false);
         cuerpo.add(crearFormulario(), BorderLayout.WEST);
         cuerpo.add(crearPanelTabla(), BorderLayout.CENTER);
@@ -120,15 +105,13 @@ public class ClienteView extends JPanel {
     }
 
     private JPanel crearFormulario() {
-        JPanel contenedor = new JPanel(new BorderLayout(0, 12));
+        JPanel contenedor = new JPanel(new BorderLayout());
         contenedor.setOpaque(false);
-        contenedor.setPreferredSize(new Dimension(370, 0));
+        contenedor.setPreferredSize(new Dimension(330, 0));
 
-        JPanel tarjeta = new JPanel(new GridBagLayout());
-        tarjeta.setBackground(TARJETA);
-        tarjeta.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDE),
-                new EmptyBorder(20, 22, 20, 22)));
+        PanelRedondeado tarjeta = new PanelRedondeado(Color.WHITE, UiTheme.BORDE);
+        tarjeta.setLayout(new GridBagLayout());
+        tarjeta.setBorder(new EmptyBorder(18, 20, 18, 20));
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
@@ -137,52 +120,40 @@ public class ClienteView extends JPanel {
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
-        gbc.insets = new Insets(0, 0, 4, 0);
+        gbc.insets = new Insets(0, 0, 12, 0);
 
         JLabel titulo = new JLabel("Datos del cliente");
-        titulo.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        titulo.setForeground(TEXTO);
+        titulo.setFont(new Font("Segoe UI", Font.BOLD, 17));
+        titulo.setForeground(UiTheme.TEAL);
         tarjeta.add(titulo, gbc);
 
-        gbc.gridy = 1;
-        JLabel ayuda = new JLabel("Completa los campos y pulsa Guardar.");
-        ayuda.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        ayuda.setForeground(TEXTO_SUAVE);
-        gbc.insets = new Insets(0, 0, 16, 0);
-        tarjeta.add(ayuda, gbc);
+        UiTheme.estiloCampo(campoIdentificacion);
+        UiTheme.estiloCampo(campoNombre);
+        UiTheme.estiloCampo(campoApellidos);
+        UiTheme.estiloCampo(campoTelefono);
+        UiTheme.estiloCampo(campoDireccion);
+        UiTheme.estiloCampo(campoCorreo);
 
-        estilizarCampo(campoIdentificacion);
-        estilizarCampo(campoNombre);
-        estilizarCampo(campoApellidos);
-        estilizarCampo(campoTelefono);
-        estilizarCampo(campoDireccion);
-        estilizarCampo(campoCorreo);
-
-        int fila = 2;
-        fila = agregarCampo(tarjeta, gbc, fila, "Identificación *", campoIdentificacion);
-        fila = agregarCampo(tarjeta, gbc, fila, "Nombre *", campoNombre);
-        fila = agregarCampo(tarjeta, gbc, fila, "Apellidos *", campoApellidos);
-        fila = agregarCampo(tarjeta, gbc, fila, "Teléfono *", campoTelefono);
+        int fila = 1;
+        fila = agregarCampo(tarjeta, gbc, fila, "Identificación", campoIdentificacion);
+        fila = agregarCampo(tarjeta, gbc, fila, "Nombres", campoNombre);
+        fila = agregarCampo(tarjeta, gbc, fila, "Apellidos", campoApellidos);
+        fila = agregarCampo(tarjeta, gbc, fila, "Teléfono", campoTelefono);
         fila = agregarCampo(tarjeta, gbc, fila, "Dirección", campoDireccion);
         fila = agregarCampo(tarjeta, gbc, fila, "Correo electrónico", campoCorreo);
 
-        JPanel botones = new JPanel(new GridLayout(0, 1, 0, 8));
+        JPanel botones = new JPanel(new GridLayout(2, 2, 8, 8));
         botones.setOpaque(false);
         botones.add(botonGuardar);
+        botones.add(botonActualizar);
         botones.add(botonEliminar);
-        botones.add(botonVerMascotas);
         botones.add(botonLimpiar);
 
         gbc.gridy = fila;
-        gbc.insets = new Insets(6, 0, 0, 0);
+        gbc.insets = new Insets(4, 0, 0, 0);
         tarjeta.add(botones, gbc);
 
-        JLabel nota = new JLabel("Los campos con * son obligatorios.");
-        nota.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        nota.setForeground(TEXTO_SUAVE);
-
         contenedor.add(tarjeta, BorderLayout.NORTH);
-        contenedor.add(nota, BorderLayout.SOUTH);
         return contenedor;
     }
 
@@ -193,61 +164,49 @@ public class ClienteView extends JPanel {
         gbc.gridwidth = 2;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = new Insets(0, 0, 4, 0);
+        gbc.insets = new Insets(0, 0, 3, 0);
 
-        JLabel label = new JLabel(etiqueta);
-        label.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        label.setForeground(TEXTO);
+        JLabel label = UiTheme.etiquetaCampo(etiqueta);
         panel.add(label, gbc);
 
         gbc.gridy = fila + 1;
-        gbc.insets = new Insets(0, 0, 12, 0);
+        gbc.insets = new Insets(0, 0, 9, 0);
         panel.add(campo, gbc);
 
         return fila + 2;
     }
 
     private JPanel crearPanelTabla() {
-        JPanel contenedor = new JPanel(new BorderLayout(0, 12));
+        JPanel contenedor = new JPanel(new BorderLayout(0, 10));
         contenedor.setOpaque(false);
 
-        JPanel barraBusqueda = new JPanel(new BorderLayout(10, 0));
+        JPanel barraBusqueda = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         barraBusqueda.setOpaque(false);
-
-        JPanel izquierda = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        izquierda.setOpaque(false);
-
-        JLabel labelBuscar = new JLabel("Buscar:");
-        labelBuscar.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        labelBuscar.setForeground(TEXTO);
-
-        estilizarCampo(campoBusqueda);
-        campoBusqueda.setPreferredSize(new Dimension(250, 34));
-
-        izquierda.add(labelBuscar);
-        izquierda.add(campoBusqueda);
-        izquierda.add(botonBuscar);
-        izquierda.add(botonVerTodos);
-
-        barraBusqueda.add(izquierda, BorderLayout.WEST);
+        campoBusqueda.setPreferredSize(new Dimension(330, 34));
+        barraBusqueda.add(campoBusqueda);
+        barraBusqueda.add(botonBuscar);
         contenedor.add(barraBusqueda, BorderLayout.NORTH);
 
-        JScrollPane scroll = new JScrollPane(tabla);
-        scroll.setBorder(BorderFactory.createLineBorder(BORDE));
-        scroll.getViewport().setBackground(Color.WHITE);
+        JScrollPane scroll = UiTheme.scrollTabla(tabla);
         contenedor.add(scroll, BorderLayout.CENTER);
 
-        JPanel pie = new JPanel(new BorderLayout(12, 0));
+        JPanel pie = new JPanel(new BorderLayout(10, 0));
         pie.setOpaque(false);
 
-        etiquetaConteo.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        etiquetaConteo.setForeground(TEXTO_SUAVE);
+        JPanel izquierda = new JPanel();
+        izquierda.setLayout(new BoxLayout(izquierda, BoxLayout.Y_AXIS));
+        izquierda.setOpaque(false);
+        etiquetaConteo.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        etiquetaConteo.setForeground(UiTheme.TEXTO_SUAVE);
+        izquierda.add(etiquetaConteo);
+        izquierda.add(Box.createRigidArea(new Dimension(0, 4)));
+        izquierda.add(botonVerMascotas);
 
-        etiquetaMensaje.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        etiquetaMensaje.setForeground(TEXTO_SUAVE);
+        etiquetaMensaje.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        etiquetaMensaje.setForeground(UiTheme.TEXTO_SUAVE);
         etiquetaMensaje.setHorizontalAlignment(SwingConstants.RIGHT);
 
-        pie.add(etiquetaConteo, BorderLayout.WEST);
+        pie.add(izquierda, BorderLayout.WEST);
         pie.add(etiquetaMensaje, BorderLayout.CENTER);
         contenedor.add(pie, BorderLayout.SOUTH);
 
@@ -255,20 +214,14 @@ public class ClienteView extends JPanel {
     }
 
     private void configurarTabla() {
-        tabla.setRowHeight(28);
-        tabla.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        UiTheme.estiloTabla(tabla);
         tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabla.setAutoCreateRowSorter(true);
-        tabla.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
-        tabla.getTableHeader().setReorderingAllowed(false);
 
         tabla.getColumnModel().getColumn(0).setPreferredWidth(45);
-        tabla.getColumnModel().getColumn(1).setPreferredWidth(110);
-        tabla.getColumnModel().getColumn(2).setPreferredWidth(100);
-        tabla.getColumnModel().getColumn(3).setPreferredWidth(110);
-        tabla.getColumnModel().getColumn(4).setPreferredWidth(100);
-        tabla.getColumnModel().getColumn(5).setPreferredWidth(170);
-        tabla.getColumnModel().getColumn(6).setPreferredWidth(180);
+        tabla.getColumnModel().getColumn(1).setPreferredWidth(220);
+        tabla.getColumnModel().getColumn(2).setPreferredWidth(120);
+        tabla.getColumnModel().getColumn(3).setPreferredWidth(200);
 
         tabla.getSelectionModel().addListSelectionListener(e -> {
             if (e.getValueIsAdjusting()) {
@@ -284,8 +237,6 @@ public class ClienteView extends JPanel {
             if (filaModelo >= 0 && filaModelo < clientes.size()) {
                 clienteSeleccionado = clientes.get(filaModelo);
                 cargarFormulario(clienteSeleccionado);
-                botonGuardar.setText("Actualizar");
-                botonEliminar.setEnabled(true);
                 botonVerMascotas.setEnabled(true);
             }
         });
@@ -308,16 +259,14 @@ public class ClienteView extends JPanel {
         for (Cliente cliente : lista) {
             modelo.addRow(new Object[]{
                     cliente.getIdCliente(),
-                    cliente.getIdentificacion(),
-                    cliente.getNombre(),
-                    cliente.getApellidos(),
+                    cliente.getNombreCompleto(),
                     cliente.getTelefono(),
-                    valor(cliente.getCorreo()),
-                    valor(cliente.getDireccion())
+                    valor(cliente.getCorreo())
             });
         }
 
-        etiquetaConteo.setText(lista.size() + (lista.size() == 1 ? " cliente" : " clientes"));
+        etiquetaConteo.setText(lista.size()
+                + (lista.size() == 1 ? " cliente" : " clientes"));
         limpiarFormulario();
     }
 
@@ -330,8 +279,6 @@ public class ClienteView extends JPanel {
         campoDireccion.setText("");
         campoCorreo.setText("");
         tabla.clearSelection();
-        botonGuardar.setText("Guardar");
-        botonEliminar.setEnabled(false);
         botonVerMascotas.setEnabled(false);
         etiquetaMensaje.setText(" ");
         campoIdentificacion.requestFocusInWindow();
@@ -375,11 +322,15 @@ public class ClienteView extends JPanel {
 
     public void mostrarMensaje(String mensaje, boolean error) {
         etiquetaMensaje.setText(mensaje);
-        etiquetaMensaje.setForeground(error ? ROJO : VERDE);
+        etiquetaMensaje.setForeground(error ? UiTheme.ROJO : UiTheme.VERDE);
     }
 
     public void alGuardar(ActionListener listener) {
         botonGuardar.addActionListener(listener);
+    }
+
+    public void alActualizar(ActionListener listener) {
+        botonActualizar.addActionListener(listener);
     }
 
     public void alEliminar(ActionListener listener) {
@@ -401,28 +352,6 @@ public class ClienteView extends JPanel {
 
     public void alVerTodos(ActionListener listener) {
         botonVerTodos.addActionListener(listener);
-    }
-
-    private static JButton crearBoton(String texto, Color fondo, Color colorTexto) {
-        JButton boton = new JButton(texto);
-        boton.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        boton.setBackground(fondo);
-        boton.setForeground(colorTexto);
-        boton.setFocusPainted(false);
-        boton.setBorderPainted(false);
-        boton.setOpaque(true);
-        boton.setPreferredSize(new Dimension(0, 36));
-        boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        return boton;
-    }
-
-    private static void estilizarCampo(JTextField campo) {
-        campo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        campo.setForeground(TEXTO);
-        campo.setPreferredSize(new Dimension(280, 34));
-        campo.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(209, 213, 219)),
-                new EmptyBorder(6, 8, 6, 8)));
     }
 
     private static String valor(String texto) {

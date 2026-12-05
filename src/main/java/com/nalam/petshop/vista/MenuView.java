@@ -1,9 +1,9 @@
 package com.nalam.petshop.vista;
 
+import com.nalam.petshop.modelo.RegistroHistorial;
 import com.nalam.petshop.modelo.Usuario;
 import com.nalam.petshop.util.Sesion;
 
-import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -12,35 +12,35 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Menu principal. Las opciones visibles dependen del rol del usuario.
+ * Menu principal con barra lateral y resumen del dia.
  */
 public class MenuView extends JFrame {
 
-    private static final Color FONDO = new Color(243, 244, 246);
-    private static final Color BARRA = new Color(17, 24, 39);
-    private static final Color BARRA_HOVER = new Color(31, 41, 55);
-    private static final Color TARJETA = Color.WHITE;
-    private static final Color TEXTO = new Color(31, 41, 55);
-    private static final Color TEXTO_SUAVE = new Color(107, 114, 128);
-    private static final Color ACENTO = new Color(37, 99, 235);
-    private static final Color BORDE = new Color(229, 231, 235);
+    private static final DateTimeFormatter FORMATO_DIA =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final Usuario usuario;
     private final Runnable alCerrarSesion;
@@ -49,16 +49,34 @@ public class MenuView extends JFrame {
     private final Map<String, JButton> botonesModulo = new LinkedHashMap<>();
     private Consumer<String> alSeleccionarModulo;
 
+    private final JLabel etiquetaClientes = numeroDashboard();
+    private final JLabel etiquetaMascotas = numeroDashboard();
+    private final JLabel etiquetaServiciosDia = numeroDashboard();
+    private final JLabel etiquetaComprobantes = numeroDashboard();
+
+    private final DefaultTableModel modeloUltimos = new DefaultTableModel(
+            new Object[]{"Fecha", "Mascota", "Servicio", "Atendido por"}, 0) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
+
+    private final JTable tablaUltimos = new JTable(modeloUltimos);
+    private JButton botonInicio;
+    private String claveActiva = "inicio";
+
     public MenuView(Usuario usuario, Runnable alCerrarSesion) {
         this.usuario = usuario;
         this.alCerrarSesion = alCerrarSesion;
 
-        setTitle("Nalam Pet Shop - Panel principal");
+        setTitle("Nalam Pet Shop - Menú principal");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(1120, 720);
-        setMinimumSize(new Dimension(940, 620));
+        setSize(1080, 680);
+        setMinimumSize(new Dimension(940, 600));
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
+        getContentPane().setBackground(UiTheme.FONDO);
 
         panelMenu.setLayout(new BoxLayout(panelMenu, BoxLayout.Y_AXIS));
         panelMenu.setOpaque(false);
@@ -66,9 +84,16 @@ public class MenuView extends JFrame {
 
         add(crearBarraLateral(), BorderLayout.WEST);
 
-        panelContenido.setBackground(FONDO);
-        panelContenido.add(crearBienvenida(), BorderLayout.CENTER);
+        panelContenido.setBackground(UiTheme.FONDO);
         add(panelContenido, BorderLayout.CENTER);
+
+        UiTheme.estiloTabla(tablaUltimos);
+        tablaUltimos.getColumnModel().getColumn(0).setPreferredWidth(110);
+        tablaUltimos.getColumnModel().getColumn(1).setPreferredWidth(150);
+        tablaUltimos.getColumnModel().getColumn(2).setPreferredWidth(220);
+        tablaUltimos.getColumnModel().getColumn(3).setPreferredWidth(180);
+
+        mostrarBienvenida();
     }
 
     public void setAlSeleccionarModulo(Consumer<String> alSeleccionarModulo) {
@@ -83,85 +108,93 @@ public class MenuView extends JFrame {
                 agregarModulo("Clientes", "clientes");
                 agregarModulo("Mascotas", "mascotas");
                 agregarModulo("Tipos de servicio", "tipos");
-                agregarModulo("Servicios realizados", "servicios");
+                agregarModulo("Servicios", "servicios");
                 agregarModulo("Comprobantes", "comprobantes");
-                agregarModulo("Consultas e historial", "consultas");
-                agregarModulo("Usuarios", "usuarios");
+                agregarModulo("Consultas", "consultas");
+                agregarModulo("Usuarios y roles", "usuarios");
             }
             case "Recepcionista" -> {
                 agregarModulo("Clientes", "clientes");
                 agregarModulo("Mascotas", "mascotas");
                 agregarModulo("Tipos de servicio", "tipos");
-                agregarModulo("Servicios realizados", "servicios");
+                agregarModulo("Servicios", "servicios");
                 agregarModulo("Comprobantes", "comprobantes");
-                agregarModulo("Consultas e historial", "consultas");
+                agregarModulo("Consultas", "consultas");
             }
             case "Estilista" -> {
                 agregarModulo("Mascotas", "mascotas");
-                agregarModulo("Servicios realizados", "servicios");
-                agregarModulo("Consultas e historial", "consultas");
+                agregarModulo("Servicios", "servicios");
+                agregarModulo("Consultas", "consultas");
             }
             case "Encargado de Servicios" -> {
                 agregarModulo("Tipos de servicio", "tipos");
-                agregarModulo("Servicios realizados", "servicios");
-                agregarModulo("Consultas e historial", "consultas");
+                agregarModulo("Servicios", "servicios");
+                agregarModulo("Consultas", "consultas");
             }
             case "Cajero" -> {
-                agregarModulo("Servicios realizados", "servicios");
+                agregarModulo("Servicios", "servicios");
                 agregarModulo("Comprobantes", "comprobantes");
-                agregarModulo("Consultas e historial", "consultas");
+                agregarModulo("Consultas", "consultas");
             }
             case "Cliente" -> {
-                agregarModulo("Mi informacion", "mi-info");
+                agregarModulo("Mi información", "mi-info");
                 agregarModulo("Mis mascotas", "mis-mascotas");
                 agregarModulo("Mi historial", "mi-historial");
                 agregarModulo("Mis comprobantes", "mis-comprobantes");
             }
             default -> {
-                // Si el rol no coincide, el menu queda sin modulos.
+                // Sin modulos adicionales.
             }
         }
     }
 
     private void agregarModulo(String texto, String clave) {
-        JButton boton = crearBotonBase(texto);
-        boton.addActionListener(e -> seleccionarModulo(clave));
+        JButton boton = crearBotonMenu(texto, clave);
         botonesModulo.put(clave, boton);
         panelMenu.add(boton);
-        panelMenu.add(Box.createRigidArea(new Dimension(0, 4)));
+        panelMenu.add(Box.createRigidArea(new Dimension(0, 3)));
     }
 
     private JPanel crearBarraLateral() {
         JPanel barra = new JPanel();
         barra.setLayout(new BoxLayout(barra, BoxLayout.Y_AXIS));
-        barra.setBackground(BARRA);
-        barra.setPreferredSize(new Dimension(250, 0));
-        barra.setBorder(new EmptyBorder(24, 16, 20, 16));
+        barra.setBackground(UiTheme.TEAL_DARK);
+        barra.setPreferredSize(new Dimension(220, 0));
+        barra.setBorder(new EmptyBorder(22, 14, 18, 14));
 
-        JLabel marca = new JLabel("Nalam");
+        JLabel marca = new JLabel("NALAM");
         marca.setForeground(Color.WHITE);
-        marca.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        marca.setFont(new Font("Segoe UI", Font.BOLD, 21));
         marca.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel submarca = new JLabel("PET SHOP");
-        submarca.setForeground(new Color(148, 163, 184));
-        submarca.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        JLabel submarca = new JLabel("Pet Shop");
+        submarca.setForeground(new Color(203, 213, 225));
+        submarca.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         submarca.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         barra.add(marca);
         barra.add(submarca);
-        barra.add(Box.createRigidArea(new Dimension(0, 20)));
+        barra.add(Box.createRigidArea(new Dimension(0, 22)));
 
-        JPanel panelUsuario = new JPanel();
-        panelUsuario.setLayout(new BoxLayout(panelUsuario, BoxLayout.Y_AXIS));
-        panelUsuario.setBackground(BARRA_HOVER);
-        panelUsuario.setBorder(new EmptyBorder(12, 12, 12, 12));
-        panelUsuario.setAlignmentX(Component.LEFT_ALIGNMENT);
-        panelUsuario.setMaximumSize(new Dimension(Integer.MAX_VALUE, 78));
+        botonInicio = crearBotonMenu("Inicio", "inicio");
+        botonInicio.addActionListener(e -> mostrarBienvenida());
+        barra.add(botonInicio);
+        barra.add(Box.createRigidArea(new Dimension(0, 6)));
+
+        barra.add(panelMenu);
+        barra.add(Box.createVerticalGlue());
+
+        JLabel linea = new JLabel(" ");
+        linea.setOpaque(true);
+        linea.setBackground(new Color(45, 90, 88));
+        linea.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
+        linea.setPreferredSize(new Dimension(0, 1));
+        barra.add(linea);
+        barra.add(Box.createRigidArea(new Dimension(0, 12)));
 
         JLabel nombre = new JLabel(usuario.getNombre());
         nombre.setForeground(Color.WHITE);
-        nombre.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        nombre.setFont(new Font("Segoe UI", Font.BOLD, 12));
         nombre.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel rol = new JLabel(usuario.getNombreRol());
@@ -169,152 +202,200 @@ public class MenuView extends JFrame {
         rol.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         rol.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        panelUsuario.add(nombre);
-        panelUsuario.add(Box.createRigidArea(new Dimension(0, 4)));
-        panelUsuario.add(rol);
-
-        barra.add(panelUsuario);
-        barra.add(Box.createRigidArea(new Dimension(0, 18)));
-
-        JButton inicio = crearBotonBase("Inicio");
-        inicio.addActionListener(e -> mostrarBienvenida());
-        barra.add(inicio);
-        barra.add(Box.createRigidArea(new Dimension(0, 8)));
-
-        barra.add(panelMenu);
-        barra.add(Box.createVerticalGlue());
-
-        JButton salir = crearBotonBase("Cerrar sesion");
-        salir.setForeground(new Color(252, 165, 165));
+        JButton salir = UiTheme.enlace("Cerrar sesión");
+        salir.setForeground(new Color(203, 213, 225));
+        salir.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        salir.setAlignmentX(Component.LEFT_ALIGNMENT);
         salir.addActionListener(e -> cerrarSesion());
+
+        barra.add(nombre);
+        barra.add(Box.createRigidArea(new Dimension(0, 3)));
+        barra.add(rol);
+        barra.add(Box.createRigidArea(new Dimension(0, 6)));
         barra.add(salir);
 
         return barra;
     }
 
-    private JButton crearBotonBase(String texto) {
+    private JButton crearBotonMenu(String texto, String clave) {
         JButton boton = new JButton(texto);
         boton.setAlignmentX(Component.LEFT_ALIGNMENT);
-        boton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-        boton.setPreferredSize(new Dimension(210, 38));
+        boton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        boton.setPreferredSize(new Dimension(190, 38));
         boton.setHorizontalAlignment(SwingConstants.LEFT);
         boton.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         boton.setForeground(new Color(229, 231, 235));
-        boton.setBackground(BARRA);
+        boton.setBackground(UiTheme.TEAL_DARK);
         boton.setBorder(new EmptyBorder(8, 12, 8, 12));
         boton.setFocusPainted(false);
         boton.setBorderPainted(false);
         boton.setContentAreaFilled(true);
         boton.setOpaque(true);
         boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        boton.putClientProperty("clave", clave);
+        boton.putClientProperty("activo", false);
 
         boton.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
-                boton.setBackground(BARRA_HOVER);
+                boton.setBackground(UiTheme.TEAL_HOVER);
             }
 
             @Override
             public void mouseExited(MouseEvent e) {
-                boton.setBackground(BARRA);
+                boolean activo = Boolean.TRUE.equals(boton.getClientProperty("activo"));
+                boton.setBackground(activo ? UiTheme.TEAL_ACTIVE : UiTheme.TEAL_DARK);
             }
         });
 
+        boton.addActionListener(e -> seleccionarModulo(clave));
         return boton;
     }
 
-    private JPanel crearBienvenida() {
-        JPanel contenedor = new JPanel(new BorderLayout(0, 20));
-        contenedor.setBackground(FONDO);
-        contenedor.setBorder(new EmptyBorder(28, 32, 28, 32));
+    public void marcarActivo(String clave) {
+        claveActiva = clave;
 
-        JPanel textos = new JPanel();
-        textos.setLayout(new BoxLayout(textos, BoxLayout.Y_AXIS));
-        textos.setOpaque(false);
+        marcarBoton(botonInicio, "inicio".equals(clave));
+        for (Map.Entry<String, JButton> entrada : botonesModulo.entrySet()) {
+            marcarBoton(entrada.getValue(), entrada.getKey().equals(clave));
+        }
+    }
 
-        JLabel titulo = new JLabel("Hola, " + usuario.getNombre());
-        titulo.setFont(new Font("Segoe UI", Font.BOLD, 26));
-        titulo.setForeground(TEXTO);
+    private void marcarBoton(JButton boton, boolean activo) {
+        if (boton == null) {
+            return;
+        }
+        boton.putClientProperty("activo", activo);
+        boton.setBackground(activo ? UiTheme.TEAL_ACTIVE : UiTheme.TEAL_DARK);
+        boton.setForeground(activo ? Color.WHITE : new Color(229, 231, 235));
+    }
+
+    private void seleccionarModulo(String clave) {
+        marcarActivo(clave);
+        if (alSeleccionarModulo != null) {
+            alSeleccionarModulo.accept(clave);
+        } else {
+            mostrarModuloEnConstruccion(clave);
+        }
+    }
+
+    private JPanel crearDashboard() {
+        JPanel contenedor = new JPanel(new BorderLayout(0, 18));
+        contenedor.setBackground(UiTheme.FONDO);
+        contenedor.setBorder(new EmptyBorder(24, 28, 22, 28));
+
+        JPanel encabezado = new JPanel();
+        encabezado.setLayout(new BoxLayout(encabezado, BoxLayout.Y_AXIS));
+        encabezado.setOpaque(false);
+
+        JLabel titulo = new JLabel("Bienvenido(a), " + usuario.getNombre());
+        titulo.setFont(UiTheme.TITULO_GRANDE);
+        titulo.setForeground(UiTheme.TEXTO);
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel subtitulo = new JLabel("Rol: " + usuario.getNombreRol()
-                + "  |  Selecciona un modulo para comenzar.");
-        subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        subtitulo.setForeground(TEXTO_SUAVE);
+        JLabel subtitulo = new JLabel(
+                "Seleccione un módulo del menú o consulte el resumen del día.");
+        subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        subtitulo.setForeground(UiTheme.TEXTO_SUAVE);
         subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        textos.add(titulo);
-        textos.add(Box.createRigidArea(new Dimension(0, 6)));
-        textos.add(subtitulo);
-        contenedor.add(textos, BorderLayout.NORTH);
+        encabezado.add(titulo);
+        encabezado.add(Box.createRigidArea(new Dimension(0, 5)));
+        encabezado.add(subtitulo);
+        contenedor.add(encabezado, BorderLayout.NORTH);
 
-        JPanel tarjetas = new JPanel(new GridLayout(0, 3, 16, 16));
+        JPanel centro = new JPanel();
+        centro.setLayout(new BoxLayout(centro, BoxLayout.Y_AXIS));
+        centro.setOpaque(false);
+
+        JPanel tarjetas = new JPanel(new GridLayout(1, 4, 14, 0));
         tarjetas.setOpaque(false);
+        tarjetas.setAlignmentX(Component.LEFT_ALIGNMENT);
+        tarjetas.setMaximumSize(new Dimension(Integer.MAX_VALUE, 88));
+        tarjetas.add(crearTarjetaResumen("Clientes", etiquetaClientes));
+        tarjetas.add(crearTarjetaResumen("Mascotas", etiquetaMascotas));
+        tarjetas.add(crearTarjetaResumen("Servicios del día", etiquetaServiciosDia));
+        tarjetas.add(crearTarjetaResumen("Comprobantes emitidos", etiquetaComprobantes));
+        centro.add(tarjetas);
+        centro.add(Box.createRigidArea(new Dimension(0, 18)));
 
-        if (botonesModulo.isEmpty()) {
-            JLabel vacio = new JLabel("No hay modulos disponibles para este rol.");
-            vacio.setForeground(TEXTO_SUAVE);
-            vacio.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-            tarjetas.add(vacio);
-        } else {
-            for (Map.Entry<String, JButton> entrada : botonesModulo.entrySet()) {
-                tarjetas.add(crearTarjetaModulo(entrada.getKey(), entrada.getValue().getText()));
-            }
-        }
+        JLabel tituloTabla = new JLabel("Últimos servicios registrados");
+        tituloTabla.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        tituloTabla.setForeground(UiTheme.TEXTO);
+        tituloTabla.setAlignmentX(Component.LEFT_ALIGNMENT);
+        centro.add(tituloTabla);
+        centro.add(Box.createRigidArea(new Dimension(0, 10)));
 
-        contenedor.add(tarjetas, BorderLayout.CENTER);
+        JScrollPane scroll = UiTheme.scrollTabla(tablaUltimos);
+        scroll.setAlignmentX(Component.LEFT_ALIGNMENT);
+        scroll.setPreferredSize(new Dimension(760, 190));
+        centro.add(scroll);
+        centro.add(Box.createRigidArea(new Dimension(0, 16)));
+
+        JPanel acciones = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        acciones.setOpaque(false);
+        acciones.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JButton nuevoServicio = UiTheme.botonPrimario("Nuevo servicio");
+        nuevoServicio.addActionListener(e -> seleccionarModulo("servicios"));
+
+        JButton nuevoCliente = UiTheme.botonContorno("Nuevo cliente");
+        nuevoCliente.addActionListener(e -> seleccionarModulo("clientes"));
+
+        acciones.add(nuevoServicio);
+        acciones.add(nuevoCliente);
+        centro.add(acciones);
+
+        contenedor.add(centro, BorderLayout.CENTER);
         return contenedor;
     }
 
-    private JPanel crearTarjetaModulo(String clave, String tituloModulo) {
-        JPanel tarjeta = new JPanel(new BorderLayout(0, 8));
-        tarjeta.setBackground(TARJETA);
-        tarjeta.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDE),
-                new EmptyBorder(18, 18, 18, 18)));
-        tarjeta.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+    private JPanel crearTarjetaResumen(String texto, JLabel valor) {
+        PanelRedondeado tarjeta = new PanelRedondeado(Color.WHITE, UiTheme.BORDE);
+        tarjeta.setLayout(new BorderLayout(0, 2));
+        tarjeta.setBorder(new EmptyBorder(12, 16, 12, 16));
 
-        JLabel titulo = new JLabel(tituloModulo);
-        titulo.setFont(new Font("Segoe UI", Font.BOLD, 15));
-        titulo.setForeground(TEXTO);
-        titulo.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        valor.setForeground(UiTheme.TEXTO);
+        tarjeta.add(valor, BorderLayout.CENTER);
 
-        JLabel accion = new JLabel("Abrir modulo >");
-        accion.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        accion.setForeground(ACENTO);
-        accion.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-
-        MouseAdapter abrir = new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                seleccionarModulo(clave);
-            }
-        };
-
-        tarjeta.addMouseListener(abrir);
-        titulo.addMouseListener(abrir);
-        accion.addMouseListener(abrir);
-
-        tarjeta.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent e) {
-                tarjeta.setBackground(new Color(239, 246, 255));
-            }
-
-            @Override
-            public void mouseExited(MouseEvent e) {
-                tarjeta.setBackground(TARJETA);
-            }
-        });
-
-        tarjeta.add(titulo, BorderLayout.NORTH);
-        tarjeta.add(accion, BorderLayout.SOUTH);
+        JLabel label = new JLabel(texto);
+        label.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        label.setForeground(UiTheme.TEXTO_SUAVE);
+        tarjeta.add(label, BorderLayout.SOUTH);
         return tarjeta;
     }
 
+    public void setResumen(int clientes, int mascotas, int serviciosDia,
+                           int comprobantes, List<RegistroHistorial> ultimos) {
+        etiquetaClientes.setText(String.valueOf(clientes));
+        etiquetaMascotas.setText(String.valueOf(mascotas));
+        etiquetaServiciosDia.setText(String.valueOf(serviciosDia));
+        etiquetaComprobantes.setText(String.valueOf(comprobantes));
+
+        modeloUltimos.setRowCount(0);
+        if (ultimos == null || ultimos.isEmpty()) {
+            modeloUltimos.addRow(new Object[]{"Sin registros", "", "", ""});
+            return;
+        }
+
+        int limite = Math.min(5, ultimos.size());
+        for (int i = 0; i < limite; i++) {
+            RegistroHistorial registro = ultimos.get(i);
+            modeloUltimos.addRow(new Object[]{
+                    registro.getFechaHora() == null
+                            ? ""
+                            : FORMATO_DIA.format(registro.getFechaHora()),
+                    registro.getNombreMascota(),
+                    registro.getNombreServicio(),
+                    registro.getNombreUsuario()
+            });
+        }
+    }
+
     public void mostrarBienvenida() {
+        marcarActivo("inicio");
         panelContenido.removeAll();
-        panelContenido.add(crearBienvenida(), BorderLayout.CENTER);
+        panelContenido.add(crearDashboard(), BorderLayout.CENTER);
         panelContenido.revalidate();
         panelContenido.repaint();
     }
@@ -326,46 +407,29 @@ public class MenuView extends JFrame {
         panelContenido.repaint();
     }
 
-    private void seleccionarModulo(String clave) {
-        if (alSeleccionarModulo != null) {
-            alSeleccionarModulo.accept(clave);
-        } else {
-            mostrarModuloEnConstruccion(clave);
-        }
-    }
-
     public void mostrarModuloEnConstruccion(String clave) {
         String tituloModulo = botonesModulo.containsKey(clave)
                 ? botonesModulo.get(clave).getText()
-                : "Modulo";
+                : "Módulo";
 
         JPanel contenedor = new JPanel(new GridBagLayout());
-        contenedor.setBackground(FONDO);
+        contenedor.setBackground(UiTheme.FONDO);
 
-        JPanel tarjeta = new JPanel(new BorderLayout(0, 14));
-        tarjeta.setBackground(TARJETA);
-        tarjeta.setPreferredSize(new Dimension(540, 250));
-        tarjeta.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDE),
-                new EmptyBorder(26, 28, 26, 28)));
+        PanelRedondeado tarjeta = new PanelRedondeado(Color.WHITE, UiTheme.BORDE);
+        tarjeta.setLayout(new BorderLayout(0, 14));
+        tarjeta.setPreferredSize(new Dimension(540, 220));
+        tarjeta.setBorder(new EmptyBorder(26, 28, 26, 28));
 
         JLabel titulo = new JLabel(tituloModulo);
-        titulo.setFont(new Font("Segoe UI", Font.BOLD, 22));
-        titulo.setForeground(TEXTO);
+        titulo.setFont(UiTheme.TITULO);
+        titulo.setForeground(UiTheme.TEXTO);
 
         JLabel mensaje = new JLabel("<html><div style='width: 460px;'>"
                 + descripcionModulo(clave) + "</div></html>");
         mensaje.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        mensaje.setForeground(TEXTO_SUAVE);
+        mensaje.setForeground(UiTheme.TEXTO_SUAVE);
 
-        JButton volver = new JButton("Volver al inicio");
-        volver.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        volver.setBackground(ACENTO);
-        volver.setForeground(Color.WHITE);
-        volver.setFocusPainted(false);
-        volver.setBorderPainted(false);
-        volver.setOpaque(true);
-        volver.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        JButton volver = UiTheme.botonPrimario("Volver al inicio");
         volver.addActionListener(e -> mostrarBienvenida());
 
         tarjeta.add(titulo, BorderLayout.NORTH);
@@ -381,33 +445,26 @@ public class MenuView extends JFrame {
 
     private String descripcionModulo(String clave) {
         return switch (clave) {
-            case "clientes" -> "Aqui podras registrar, buscar, actualizar y eliminar clientes. "
-                    + "Se construira en el Paso 4.";
-            case "mascotas" -> "Aqui podras administrar las mascotas de cada cliente. "
-                    + "Se construira en el Paso 5.";
-            case "tipos" -> "Aqui podras administrar el catalogo de servicios y sus precios. "
-                    + "Se construira en el Paso 6.";
-            case "servicios" -> "Aqui podras registrar los servicios realizados y consultar el historial. "
-                    + "Se construira en el Paso 7.";
-            case "comprobantes" -> "Aqui podras generar y consultar los comprobantes de cada servicio. "
-                    + "Se construira en el Paso 8.";
-            case "consultas" -> "Aqui podras consultar el historial por cliente y el total facturado "
-                    + "por tipo de servicio. Se construira en el Paso 9.";
-            case "usuarios" -> "Aqui podras administrar las cuentas y los roles del sistema. "
-                    + "Se construira despues de los modulos principales.";
-            case "mi-info" -> "Aqui podras consultar tus datos personales registrados en Nalam Pet Shop.";
-            case "mis-mascotas" -> "Aqui podras consultar las mascotas asociadas a tu cuenta.";
-            case "mi-historial" -> "Aqui podras consultar el historial de servicios de tus mascotas.";
-            case "mis-comprobantes" -> "Aqui podras consultar los comprobantes emitidos a tu nombre.";
-            default -> "Este modulo se habilitara en una proxima etapa.";
+            case "clientes" -> "Módulo de gestión de clientes.";
+            case "mascotas" -> "Módulo de gestión de mascotas.";
+            case "tipos" -> "Módulo del catálogo de servicios.";
+            case "servicios" -> "Módulo de registro y seguimiento de servicios.";
+            case "comprobantes" -> "Módulo de generación de comprobantes.";
+            case "consultas" -> "Módulo de consultas e historial.";
+            case "usuarios" -> "Módulo de usuarios y roles.";
+            case "mi-info" -> "Consulta de tus datos personales.";
+            case "mis-mascotas" -> "Consulta de tus mascotas.";
+            case "mi-historial" -> "Historial de servicios de tus mascotas.";
+            case "mis-comprobantes" -> "Comprobantes emitidos a tu nombre.";
+            default -> "Este módulo se habilitará en una próxima etapa.";
         };
     }
 
     private void cerrarSesion() {
         int opcion = JOptionPane.showConfirmDialog(
                 this,
-                "¿Deseas cerrar la sesion?",
-                "Cerrar sesion",
+                "¿Deseas cerrar la sesión?",
+                "Cerrar sesión",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.QUESTION_MESSAGE);
 
@@ -418,5 +475,11 @@ public class MenuView extends JFrame {
             }
             dispose();
         }
+    }
+
+    private static JLabel numeroDashboard() {
+        JLabel label = new JLabel("0");
+        label.setFont(UiTheme.NUMERO);
+        return label;
     }
 }

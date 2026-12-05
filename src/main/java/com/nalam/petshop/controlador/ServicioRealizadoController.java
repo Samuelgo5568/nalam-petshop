@@ -29,14 +29,22 @@ public class ServicioRealizadoController {
     private final TipoServicioDAO tipoServicioDAO;
     private final boolean puedeEditar;
     private final boolean puedeEliminar;
+    private final Runnable alGenerarComprobante;
 
     public ServicioRealizadoController(ServicioRealizadoView vista) {
-        this(vista, true, true);
+        this(vista, true, true, null);
     }
 
     public ServicioRealizadoController(ServicioRealizadoView vista,
                                        boolean puedeEditar,
                                        boolean puedeEliminar) {
+        this(vista, puedeEditar, puedeEliminar, null);
+    }
+
+    public ServicioRealizadoController(ServicioRealizadoView vista,
+                                       boolean puedeEditar,
+                                       boolean puedeEliminar,
+                                       Runnable alGenerarComprobante) {
         this.vista = vista;
         this.dao = new ServicioRealizadoDAO();
         this.clienteDAO = new ClienteDAO();
@@ -44,6 +52,7 @@ public class ServicioRealizadoController {
         this.tipoServicioDAO = new TipoServicioDAO();
         this.puedeEditar = puedeEditar;
         this.puedeEliminar = puedeEliminar;
+        this.alGenerarComprobante = alGenerarComprobante;
 
         vista.setPermisos(puedeEditar, puedeEliminar);
 
@@ -66,6 +75,11 @@ public class ServicioRealizadoController {
         vista.alNuevo(e -> {
             vista.setModoNuevo();
             cargarHistorial();
+        });
+        vista.alGenerarComprobante(e -> {
+            if (this.alGenerarComprobante != null) {
+                this.alGenerarComprobante.run();
+            }
         });
 
         cargarHistorial();

@@ -23,6 +23,7 @@ import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
@@ -52,7 +53,7 @@ public class ComprobanteView extends JPanel {
     private static final Color TARJETA = Color.WHITE;
     private static final Color TEXTO = new Color(31, 41, 55);
     private static final Color TEXTO_SUAVE = new Color(107, 114, 128);
-    private static final Color AZUL = new Color(37, 99, 235);
+    private static final Color AZUL = new Color(15, 118, 110);
     private static final Color ROJO = new Color(185, 28, 28);
     private static final Color VERDE = new Color(21, 128, 61);
     private static final Color NARANJA = new Color(180, 83, 9);
@@ -74,10 +75,10 @@ public class ComprobanteView extends JPanel {
 
     private final JButton botonGenerar = crearBoton("Generar comprobante", AZUL, Color.WHITE);
     private final JButton botonActualizarTotal = crearBoton(
-            "Actualizar total", VERDE, Color.WHITE);
+            "Actualizar total", AZUL, Color.WHITE);
     private final JButton botonEliminar = crearBoton("Eliminar", ROJO, Color.WHITE);
-    private final JButton botonPdf = crearBoton(
-            "Guardar PDF", new Color(17, 24, 39), Color.WHITE);
+    private final JButton botonPdf = crearBoton("Guardar PDF", AZUL, Color.WHITE);
+    private final JButton botonVer = crearBoton("Ver comprobante", AZUL, Color.WHITE);
     private final JButton botonLimpiar = crearBoton(
             "Limpiar", new Color(229, 231, 235), TEXTO);
 
@@ -104,6 +105,19 @@ public class ComprobanteView extends JPanel {
     private final List<ServicioRealizado> pendientes = new ArrayList<>();
     private final List<Comprobante> comprobantes = new ArrayList<>();
 
+    private final CardLayout cardLayout = new CardLayout();
+    private final JPanel panelCartas = new JPanel(cardLayout);
+    private final JLabel detalleNumero = valorDetalle();
+    private final JLabel detalleFecha = valorDetalle();
+    private final JLabel detalleCliente = valorDetalle();
+    private final JLabel detalleMascota = valorDetalle();
+    private final JLabel detalleServicio = valorDetalle();
+    private final JLabel detalleDescripcion = valorDetalle();
+    private final JLabel detalleAtendido = valorDetalle();
+    private final JLabel detalleTotal = new JLabel("$ 0,00");
+    private final JButton botonPdfDetalle = UiTheme.botonPrimario("Guardar PDF");
+    private final JButton botonCerrarDetalle = UiTheme.botonContorno("Cerrar");
+
     private ServicioRealizado pendienteSeleccionado;
     private Comprobante comprobanteSeleccionado;
     private boolean puedeGenerar;
@@ -115,12 +129,22 @@ public class ComprobanteView extends JPanel {
         setBackground(FONDO);
         setBorder(new EmptyBorder(24, 28, 24, 28));
 
-        add(crearEncabezado(), BorderLayout.NORTH);
-        add(crearCuerpo(), BorderLayout.CENTER);
+        panelCartas.setOpaque(false);
+        panelCartas.add(crearGestion(), "gestion");
+        panelCartas.add(crearDetalle(), "detalle");
+        add(panelCartas, BorderLayout.CENTER);
 
         configurarTabla();
         configurarComboPendiente();
         limpiarFormulario();
+    }
+
+    private JPanel crearGestion() {
+        JPanel panel = new JPanel(new BorderLayout(0, 16));
+        panel.setOpaque(false);
+        panel.add(crearEncabezado(), BorderLayout.NORTH);
+        panel.add(crearCuerpo(), BorderLayout.CENTER);
+        return panel;
     }
 
     private JPanel crearEncabezado() {
@@ -159,6 +183,129 @@ public class ComprobanteView extends JPanel {
         cuerpo.add(crearFormulario(), BorderLayout.WEST);
         cuerpo.add(crearPanelDerecho(), BorderLayout.CENTER);
         return cuerpo;
+    }
+
+    private JPanel crearDetalle() {
+        JPanel panel = new JPanel(new BorderLayout(0, 16));
+        panel.setBackground(FONDO);
+
+        JPanel encabezado = new JPanel();
+        encabezado.setLayout(new BoxLayout(encabezado, BoxLayout.Y_AXIS));
+        encabezado.setOpaque(false);
+
+        JLabel titulo = UiTheme.titulo("Comprobante de servicio");
+        titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel subtitulo = UiTheme.subtitulo(
+                "Comprobante generado como respaldo de la atención.");
+        subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        encabezado.add(titulo);
+        encabezado.add(Box.createRigidArea(new Dimension(0, 4)));
+        encabezado.add(subtitulo);
+        panel.add(encabezado, BorderLayout.NORTH);
+
+        JPanel contenedor = new JPanel(new GridBagLayout());
+        contenedor.setOpaque(false);
+
+        PanelRedondeado tarjeta = new PanelRedondeado(Color.WHITE, BORDE);
+        tarjeta.setLayout(new BorderLayout(0, 14));
+        tarjeta.setPreferredSize(new Dimension(650, 390));
+        tarjeta.setBorder(new EmptyBorder(24, 32, 22, 32));
+
+        JPanel cabecera = new JPanel();
+        cabecera.setLayout(new BoxLayout(cabecera, BoxLayout.Y_AXIS));
+        cabecera.setOpaque(false);
+
+        JLabel marca = new JLabel("NALAM PET SHOP");
+        marca.setFont(new Font("Segoe UI", Font.BOLD, 23));
+        marca.setForeground(UiTheme.TEAL);
+        marca.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel sub = new JLabel("Estética canina");
+        sub.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        sub.setForeground(TEXTO_SUAVE);
+        sub.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        cabecera.add(marca);
+        cabecera.add(Box.createRigidArea(new Dimension(0, 3)));
+        cabecera.add(sub);
+        tarjeta.add(cabecera, BorderLayout.NORTH);
+
+        JPanel datos = new JPanel(new GridBagLayout());
+        datos.setOpaque(false);
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.insets = new Insets(0, 0, 7, 22);
+
+        agregarFilaDetalle(datos, gbc, "Comprobante N.°", detalleNumero);
+        agregarFilaDetalle(datos, gbc, "Fecha de emisión", detalleFecha);
+        agregarFilaDetalle(datos, gbc, "Cliente", detalleCliente);
+        agregarFilaDetalle(datos, gbc, "Mascota", detalleMascota);
+        agregarFilaDetalle(datos, gbc, "Servicio", detalleServicio);
+        agregarFilaDetalle(datos, gbc, "Descripción", detalleDescripcion);
+        agregarFilaDetalle(datos, gbc, "Atendido por", detalleAtendido);
+
+        tarjeta.add(datos, BorderLayout.CENTER);
+
+        JPanel pie = new JPanel(new BorderLayout(0, 12));
+        pie.setOpaque(false);
+
+        JPanel totalPanel = new JPanel(new BorderLayout());
+        totalPanel.setOpaque(false);
+        totalPanel.setBorder(new EmptyBorder(10, 0, 0, 0));
+
+        JLabel totalEtiqueta = new JLabel("TOTAL PAGADO");
+        totalEtiqueta.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        totalEtiqueta.setForeground(TEXTO);
+
+        detalleTotal.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        detalleTotal.setForeground(UiTheme.TEAL);
+        detalleTotal.setHorizontalAlignment(SwingConstants.RIGHT);
+
+        totalPanel.add(totalEtiqueta, BorderLayout.WEST);
+        totalPanel.add(detalleTotal, BorderLayout.EAST);
+
+        JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
+        botones.setOpaque(false);
+        botones.add(botonPdfDetalle);
+        botones.add(botonCerrarDetalle);
+
+        pie.add(totalPanel, BorderLayout.NORTH);
+        pie.add(botones, BorderLayout.SOUTH);
+        tarjeta.add(pie, BorderLayout.SOUTH);
+
+        contenedor.add(tarjeta);
+        panel.add(contenedor, BorderLayout.CENTER);
+
+        botonCerrarDetalle.addActionListener(e -> cerrarDetalle());
+        return panel;
+    }
+
+    private void agregarFilaDetalle(JPanel panel, GridBagConstraints gbc,
+                                    String etiqueta, JLabel valor) {
+        gbc.gridx = 0;
+        gbc.gridy++;
+        gbc.gridwidth = 1;
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
+        gbc.insets = new Insets(0, 0, 7, 22);
+
+        JLabel label = new JLabel(etiqueta);
+        label.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        label.setForeground(TEXTO_SUAVE);
+        panel.add(label, gbc);
+
+        gbc.gridx = 1;
+        gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(0, 0, 7, 0);
+        panel.add(valor, gbc);
     }
 
     private JPanel crearFormulario() {
@@ -230,7 +377,10 @@ public class ComprobanteView extends JPanel {
         botones.add(botonActualizarTotal);
         botones.add(botonEliminar);
         botones.add(botonPdf);
+        botones.add(botonVer);
         botones.add(botonLimpiar);
+
+        botonVer.addActionListener(e -> mostrarDetalleSeleccionado());
 
         gbc.gridy = 7;
         gbc.insets = new Insets(4, 0, 0, 0);
@@ -378,6 +528,7 @@ public class ComprobanteView extends JPanel {
     }
 
     private void configurarTabla() {
+        UiTheme.estiloTabla(tablaComprobantes);
         tablaComprobantes.setRowHeight(28);
         tablaComprobantes.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         tablaComprobantes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -543,6 +694,7 @@ public class ComprobanteView extends JPanel {
         botonActualizarTotal.setEnabled(puedeGestionar && hayComprobante);
         botonEliminar.setEnabled(puedeGestionar && hayComprobante);
         botonPdf.setEnabled(hayComprobante);
+        botonVer.setEnabled(hayComprobante);
         botonLimpiar.setEnabled(true);
     }
 
@@ -608,9 +760,33 @@ public class ComprobanteView extends JPanel {
                 if (filaVista >= 0) {
                     tablaComprobantes.setRowSelectionInterval(filaVista, filaVista);
                 }
+                mostrarDetalle(comprobantes.get(i));
                 return;
             }
         }
+    }
+
+    public void mostrarDetalleSeleccionado() {
+        if (comprobanteSeleccionado != null) {
+            mostrarDetalle(comprobanteSeleccionado);
+        }
+    }
+
+    private void mostrarDetalle(Comprobante comprobante) {
+        detalleNumero.setText(String.valueOf(comprobante.getIdComprobante()));
+        detalleFecha.setText(formatearFecha(comprobante.getFechaEmision()));
+        detalleCliente.setText(valor(comprobante.getNombreCliente()));
+        detalleMascota.setText(valor(comprobante.getNombreMascota()));
+        detalleServicio.setText(valor(comprobante.getNombreServicio()));
+        detalleDescripcion.setText(valor(comprobante.getDescripcionServicio()));
+        detalleAtendido.setText(valor(comprobante.getNombreUsuario()));
+        detalleTotal.setText(formatearPrecio(comprobante.getTotalPagado()));
+
+        cardLayout.show(panelCartas, "detalle");
+    }
+
+    private void cerrarDetalle() {
+        cardLayout.show(panelCartas, "gestion");
     }
 
     public void limpiarFormulario() {
@@ -624,6 +800,7 @@ public class ComprobanteView extends JPanel {
         limpiarDetallePendiente();
         campoTotal.setText("");
         areaVistaPrevia.setText("");
+        cardLayout.show(panelCartas, "gestion");
         aplicarEstadoControles();
     }
 
@@ -666,6 +843,7 @@ public class ComprobanteView extends JPanel {
 
     public void alGuardarPdf(ActionListener listener) {
         botonPdf.addActionListener(listener);
+        botonPdfDetalle.addActionListener(listener);
     }
 
     public void alLimpiar(ActionListener listener) {
@@ -682,16 +860,7 @@ public class ComprobanteView extends JPanel {
     }
 
     private static JButton crearBoton(String texto, Color fondo, Color colorTexto) {
-        JButton boton = new JButton(texto);
-        boton.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        boton.setBackground(fondo);
-        boton.setForeground(colorTexto);
-        boton.setFocusPainted(false);
-        boton.setBorderPainted(false);
-        boton.setOpaque(true);
-        boton.setPreferredSize(new Dimension(0, 36));
-        boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        return boton;
+        return new BotonRedondeado(texto, fondo, colorTexto, fondo, false);
     }
 
     private static void estilizarCampo(JTextField campo) {
@@ -712,6 +881,13 @@ public class ComprobanteView extends JPanel {
         JLabel label = new JLabel(" ");
         label.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         label.setForeground(TEXTO_SUAVE);
+        return label;
+    }
+
+    private static JLabel valorDetalle() {
+        JLabel label = new JLabel(" ");
+        label.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        label.setForeground(TEXTO);
         return label;
     }
 
