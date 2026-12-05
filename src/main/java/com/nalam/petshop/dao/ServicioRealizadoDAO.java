@@ -100,6 +100,22 @@ public class ServicioRealizadoDAO {
         return servicios;
     }
 
+    public int contarDelDia() throws SQLException {
+        String sql = "SELECT COUNT(*) FROM servicio_realizado "
+                + "WHERE DATE(fecha_hora) = CURDATE()";
+
+        try (Connection conexion = ConexionBD.obtener();
+             PreparedStatement sentencia = conexion.prepareStatement(sql);
+             ResultSet resultado = sentencia.executeQuery()) {
+
+            if (resultado.next()) {
+                return resultado.getInt(1);
+            }
+        }
+
+        return 0;
+    }
+
     public int insertar(ServicioRealizado servicio) throws SQLException {
         try (Connection conexion = ConexionBD.obtener();
              PreparedStatement sentencia = conexion.prepareStatement(

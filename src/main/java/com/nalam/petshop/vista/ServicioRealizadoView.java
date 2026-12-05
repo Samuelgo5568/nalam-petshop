@@ -5,7 +5,6 @@ import com.nalam.petshop.modelo.Mascota;
 import com.nalam.petshop.modelo.ServicioRealizado;
 import com.nalam.petshop.modelo.TipoServicio;
 
-import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -18,14 +17,13 @@ import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
-import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -46,33 +44,26 @@ import java.util.Locale;
  */
 public class ServicioRealizadoView extends JPanel {
 
-    private static final Color FONDO = new Color(243, 244, 246);
-    private static final Color TARJETA = Color.WHITE;
-    private static final Color TEXTO = new Color(31, 41, 55);
-    private static final Color TEXTO_SUAVE = new Color(107, 114, 128);
-    private static final Color AZUL = new Color(37, 99, 235);
-    private static final Color ROJO = new Color(185, 28, 28);
-    private static final Color VERDE = new Color(21, 128, 61);
-    private static final Color NARANJA = new Color(180, 83, 9);
-    private static final Color BORDE = new Color(229, 231, 235);
-
     private static final DateTimeFormatter FORMATO_FECHA =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final DateTimeFormatter FORMATO_DIA =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final JComboBox<Cliente> comboCliente = new JComboBox<>();
     private final JComboBox<Mascota> comboMascota = new JComboBox<>();
     private final JComboBox<TipoServicio> comboTipo = new JComboBox<>();
 
+    private final JTextField campoFecha = new JTextField();
     private final JTextField campoPrecio = new JTextField();
-    private final JLabel etiquetaFecha = new JLabel(" ");
     private final JTextArea campoObservaciones = new JTextArea(4, 20);
 
-    private final JButton botonGuardar = crearBoton("Registrar servicio", AZUL, Color.WHITE);
-    private final JButton botonEliminar = crearBoton("Eliminar", ROJO, Color.WHITE);
-    private final JButton botonNuevo = crearBoton("Nuevo", new Color(229, 231, 235), TEXTO);
+    private final JButton botonGuardar = UiTheme.botonPrimario("Registrar");
+    private final JButton botonGenerarComprobante = UiTheme.botonContorno("Generar comprobante");
+    private final JButton botonEliminar = UiTheme.botonPeligro("Eliminar");
+    private final JButton botonNuevo = UiTheme.botonSecundario("Nuevo");
 
     private final DefaultTableModel modeloHistorial = new DefaultTableModel(
-            new Object[]{"ID", "Fecha", "Servicio", "Precio", "Atendido por", "Observaciones"}, 0) {
+            new Object[]{"Fecha", "Servicio", "Valor"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -80,7 +71,8 @@ public class ServicioRealizadoView extends JPanel {
     };
 
     private final JTable tablaHistorial = new JTable(modeloHistorial);
-    private final JLabel etiquetaConteo = new JLabel("0 atenciones");
+    private final JLabel etiquetaTituloHistorial = new JLabel("Historial de la mascota");
+    private final JTextArea areaObservaciones = new JTextArea();
     private final JLabel etiquetaMensaje = new JLabel(" ");
     private final JLabel etiquetaSoloLectura = new JLabel(
             "Modo consulta: tu rol puede revisar el historial, pero no registrar servicios.");
@@ -91,9 +83,9 @@ public class ServicioRealizadoView extends JPanel {
     private boolean puedeEliminar;
 
     public ServicioRealizadoView() {
-        setLayout(new BorderLayout());
-        setBackground(FONDO);
-        setBorder(new EmptyBorder(24, 28, 24, 28));
+        setLayout(new BorderLayout(0, 16));
+        setBackground(UiTheme.FONDO);
+        setBorder(new EmptyBorder(22, 28, 20, 28));
 
         add(crearEncabezado(), BorderLayout.NORTH);
         add(crearCuerpo(), BorderLayout.CENTER);
@@ -106,34 +98,35 @@ public class ServicioRealizadoView extends JPanel {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setOpaque(false);
-        panel.setBorder(new EmptyBorder(0, 0, 18, 0));
 
-        JLabel titulo = new JLabel("Servicios realizados");
-        titulo.setFont(new Font("Segoe UI", Font.BOLD, 26));
-        titulo.setForeground(TEXTO);
+        JLabel titulo = UiTheme.titulo("Registrar servicio realizado");
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel subtitulo = new JLabel(
-                "Registra las atenciones y consulta el historial de cada mascota.");
-        subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        subtitulo.setForeground(TEXTO_SUAVE);
+        JLabel subtitulo = UiTheme.subtitulo(
+                "Registra la atención de una mascota y consulta su historial.");
+        subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        etiquetaSoloLectura.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        etiquetaSoloLectura.setForeground(NARANJA);
+        etiquetaSoloLectura.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        etiquetaSoloLectura.setForeground(UiTheme.AMARILLO);
         etiquetaSoloLectura.setAlignmentX(Component.LEFT_ALIGNMENT);
         etiquetaSoloLectura.setVisible(false);
 
+        etiquetaMensaje.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        etiquetaMensaje.setForeground(UiTheme.VERDE);
+        etiquetaMensaje.setAlignmentX(Component.LEFT_ALIGNMENT);
+
         panel.add(titulo);
-        panel.add(Box.createRigidArea(new Dimension(0, 6)));
+        panel.add(Box.createRigidArea(new Dimension(0, 4)));
         panel.add(subtitulo);
-        panel.add(Box.createRigidArea(new Dimension(0, 8)));
+        panel.add(Box.createRigidArea(new Dimension(0, 6)));
         panel.add(etiquetaSoloLectura);
+        panel.add(etiquetaMensaje);
         return panel;
     }
 
     private JPanel crearCuerpo() {
-        JPanel cuerpo = new JPanel(new BorderLayout(20, 0));
+        JPanel cuerpo = new JPanel(new BorderLayout(18, 0));
         cuerpo.setOpaque(false);
         cuerpo.add(crearFormulario(), BorderLayout.WEST);
         cuerpo.add(crearPanelHistorial(), BorderLayout.CENTER);
@@ -141,15 +134,13 @@ public class ServicioRealizadoView extends JPanel {
     }
 
     private JPanel crearFormulario() {
-        JPanel contenedor = new JPanel(new BorderLayout(0, 12));
+        JPanel contenedor = new JPanel(new BorderLayout());
         contenedor.setOpaque(false);
-        contenedor.setPreferredSize(new Dimension(390, 0));
+        contenedor.setPreferredSize(new Dimension(380, 0));
 
-        JPanel tarjeta = new JPanel(new GridBagLayout());
-        tarjeta.setBackground(TARJETA);
-        tarjeta.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDE),
-                new EmptyBorder(20, 22, 20, 22)));
+        PanelRedondeado tarjeta = new PanelRedondeado(Color.WHITE, UiTheme.BORDE);
+        tarjeta.setLayout(new GridBagLayout());
+        tarjeta.setBorder(new EmptyBorder(18, 20, 18, 20));
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
@@ -158,64 +149,92 @@ public class ServicioRealizadoView extends JPanel {
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
-        gbc.insets = new Insets(0, 0, 4, 0);
+        gbc.insets = new Insets(0, 0, 12, 0);
 
         JLabel titulo = new JLabel("Datos de la atención");
-        titulo.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        titulo.setForeground(TEXTO);
+        titulo.setFont(new Font("Segoe UI", Font.BOLD, 17));
+        titulo.setForeground(UiTheme.TEAL);
         tarjeta.add(titulo, gbc);
 
-        gbc.gridy = 1;
-        JLabel ayuda = new JLabel("Selecciona cliente, mascota y servicio.");
-        ayuda.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        ayuda.setForeground(TEXTO_SUAVE);
-        gbc.insets = new Insets(0, 0, 16, 0);
-        tarjeta.add(ayuda, gbc);
-
-        estilizarCombo(comboCliente);
-        estilizarCombo(comboMascota);
-        estilizarCombo(comboTipo);
-        estilizarCampo(campoPrecio);
+        UiTheme.estiloCombo(comboCliente);
+        UiTheme.estiloCombo(comboMascota);
+        UiTheme.estiloCombo(comboTipo);
+        UiTheme.estiloCampo(campoFecha);
+        campoFecha.setEditable(false);
+        campoFecha.setBackground(new Color(249, 250, 251));
+        UiTheme.estiloCampo(campoPrecio);
         campoPrecio.setEditable(false);
         campoPrecio.setBackground(new Color(249, 250, 251));
 
-        campoObservaciones.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        campoObservaciones.setForeground(TEXTO);
+        campoObservaciones.setFont(UiTheme.FUENTE);
+        campoObservaciones.setForeground(UiTheme.TEXTO);
         campoObservaciones.setLineWrap(true);
         campoObservaciones.setWrapStyleWord(true);
         campoObservaciones.setBorder(new EmptyBorder(6, 8, 6, 8));
 
         JScrollPane scrollObservaciones = new JScrollPane(campoObservaciones);
-        scrollObservaciones.setPreferredSize(new Dimension(300, 85));
-        scrollObservaciones.setBorder(BorderFactory.createLineBorder(new Color(209, 213, 219)));
+        scrollObservaciones.setPreferredSize(new Dimension(300, 78));
+        scrollObservaciones.setBorder(javax.swing.BorderFactory.createLineBorder(
+                UiTheme.ENTRADA_BORDE));
 
-        etiquetaFecha.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        etiquetaFecha.setForeground(TEXTO_SUAVE);
+        int fila = 1;
+        fila = agregarCampo(tarjeta, gbc, fila, "Cliente", comboCliente);
+        fila = agregarCampo(tarjeta, gbc, fila, "Mascota", comboMascota);
+        fila = agregarCampo(tarjeta, gbc, fila, "Tipo de servicio", comboTipo);
 
-        int fila = 2;
-        fila = agregarCampo(tarjeta, gbc, fila, "Cliente *", comboCliente);
-        fila = agregarCampo(tarjeta, gbc, fila, "Mascota *", comboMascota);
-        fila = agregarCampo(tarjeta, gbc, fila, "Tipo de servicio *", comboTipo);
-        fila = agregarCampo(tarjeta, gbc, fila, "Precio base", campoPrecio);
-        fila = agregarCampo(tarjeta, gbc, fila, "Fecha", etiquetaFecha);
-        fila = agregarCampo(tarjeta, gbc, fila, "Observaciones", scrollObservaciones);
+        JPanel filaFechaValor = new JPanel(new GridLayout(1, 2, 10, 0));
+        filaFechaValor.setOpaque(false);
 
-        JPanel botones = new JPanel(new GridLayout(0, 1, 0, 8));
-        botones.setOpaque(false);
-        botones.add(botonGuardar);
-        botones.add(botonEliminar);
-        botones.add(botonNuevo);
+        JPanel panelFecha = new JPanel();
+        panelFecha.setLayout(new BoxLayout(panelFecha, BoxLayout.Y_AXIS));
+        panelFecha.setOpaque(false);
+        JLabel labelFecha = UiTheme.etiquetaCampo("Fecha y hora");
+        labelFecha.setAlignmentX(Component.LEFT_ALIGNMENT);
+        campoFecha.setAlignmentX(Component.LEFT_ALIGNMENT);
+        campoFecha.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        panelFecha.add(labelFecha);
+        panelFecha.add(Box.createRigidArea(new Dimension(0, 4)));
+        panelFecha.add(campoFecha);
+
+        JPanel panelValor = new JPanel();
+        panelValor.setLayout(new BoxLayout(panelValor, BoxLayout.Y_AXIS));
+        panelValor.setOpaque(false);
+        JLabel labelValor = UiTheme.etiquetaCampo("Valor (COP)");
+        labelValor.setAlignmentX(Component.LEFT_ALIGNMENT);
+        campoPrecio.setAlignmentX(Component.LEFT_ALIGNMENT);
+        campoPrecio.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        panelValor.add(labelValor);
+        panelValor.add(Box.createRigidArea(new Dimension(0, 4)));
+        panelValor.add(campoPrecio);
+
+        filaFechaValor.add(panelFecha);
+        filaFechaValor.add(panelValor);
 
         gbc.gridy = fila;
-        gbc.insets = new Insets(6, 0, 0, 0);
-        tarjeta.add(botones, gbc);
+        gbc.insets = new Insets(0, 0, 12, 0);
+        tarjeta.add(filaFechaValor, gbc);
+        fila++;
 
-        JLabel nota = new JLabel("Los campos con * son obligatorios.");
-        nota.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        nota.setForeground(TEXTO_SUAVE);
+        fila = agregarCampo(tarjeta, gbc, fila, "Observaciones", scrollObservaciones);
+
+        JPanel acciones = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        acciones.setOpaque(false);
+        acciones.add(botonGuardar);
+        acciones.add(botonGenerarComprobante);
+
+        JPanel accionesSecundarias = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        accionesSecundarias.setOpaque(false);
+        accionesSecundarias.add(botonEliminar);
+        accionesSecundarias.add(botonNuevo);
+
+        gbc.gridy = fila;
+        gbc.insets = new Insets(2, 0, 4, 0);
+        tarjeta.add(acciones, gbc);
+        gbc.gridy = fila + 1;
+        gbc.insets = new Insets(0, 0, 0, 0);
+        tarjeta.add(accionesSecundarias, gbc);
 
         contenedor.add(tarjeta, BorderLayout.NORTH);
-        contenedor.add(nota, BorderLayout.SOUTH);
         return contenedor;
     }
 
@@ -226,11 +245,9 @@ public class ServicioRealizadoView extends JPanel {
         gbc.gridwidth = 2;
         gbc.weightx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = new Insets(0, 0, 4, 0);
+        gbc.insets = new Insets(0, 0, 3, 0);
 
-        JLabel label = new JLabel(etiqueta);
-        label.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        label.setForeground(TEXTO);
+        JLabel label = UiTheme.etiquetaCampo(etiqueta);
         panel.add(label, gbc);
 
         gbc.gridy = fila + 1;
@@ -241,65 +258,53 @@ public class ServicioRealizadoView extends JPanel {
     }
 
     private JPanel crearPanelHistorial() {
-        JPanel contenedor = new JPanel(new BorderLayout(0, 12));
+        JPanel contenedor = new JPanel(new BorderLayout(0, 10));
         contenedor.setOpaque(false);
 
-        JPanel encabezado = new JPanel();
-        encabezado.setLayout(new BoxLayout(encabezado, BoxLayout.Y_AXIS));
-        encabezado.setOpaque(false);
-        encabezado.setBorder(new EmptyBorder(4, 0, 0, 0));
+        etiquetaTituloHistorial.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        etiquetaTituloHistorial.setForeground(UiTheme.TEAL);
+        contenedor.add(etiquetaTituloHistorial, BorderLayout.NORTH);
 
-        JLabel titulo = new JLabel("Historial de la mascota");
-        titulo.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        titulo.setForeground(TEXTO);
-        titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JPanel centro = new JPanel(new BorderLayout(0, 10));
+        centro.setOpaque(false);
+        centro.add(UiTheme.scrollTabla(tablaHistorial), BorderLayout.CENTER);
 
-        JLabel ayuda = new JLabel("Selecciona una fila para actualizar sus observaciones.");
-        ayuda.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        ayuda.setForeground(TEXTO_SUAVE);
-        ayuda.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JPanel observaciones = new JPanel(new BorderLayout(0, 6));
+        observaciones.setOpaque(false);
 
-        encabezado.add(titulo);
-        encabezado.add(Box.createRigidArea(new Dimension(0, 4)));
-        encabezado.add(ayuda);
-        contenedor.add(encabezado, BorderLayout.NORTH);
+        JLabel tituloObservaciones = new JLabel("Últimas observaciones");
+        tituloObservaciones.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        tituloObservaciones.setForeground(UiTheme.TEXTO);
 
-        JScrollPane scroll = new JScrollPane(tablaHistorial);
-        scroll.setBorder(BorderFactory.createLineBorder(BORDE));
-        scroll.getViewport().setBackground(Color.WHITE);
-        contenedor.add(scroll, BorderLayout.CENTER);
+        areaObservaciones.setEditable(false);
+        areaObservaciones.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        areaObservaciones.setForeground(UiTheme.TEXTO_SUAVE);
+        areaObservaciones.setBackground(new Color(249, 250, 251));
+        areaObservaciones.setBorder(new EmptyBorder(8, 10, 8, 10));
+        areaObservaciones.setLineWrap(true);
+        areaObservaciones.setWrapStyleWord(true);
+        areaObservaciones.setRows(4);
 
-        JPanel pie = new JPanel(new BorderLayout(12, 0));
-        pie.setOpaque(false);
+        JScrollPane scrollObservaciones = new JScrollPane(areaObservaciones);
+        scrollObservaciones.setBorder(javax.swing.BorderFactory.createLineBorder(
+                UiTheme.BORDE));
 
-        etiquetaConteo.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        etiquetaConteo.setForeground(TEXTO_SUAVE);
+        observaciones.add(tituloObservaciones, BorderLayout.NORTH);
+        observaciones.add(scrollObservaciones, BorderLayout.CENTER);
+        centro.add(observaciones, BorderLayout.SOUTH);
 
-        etiquetaMensaje.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        etiquetaMensaje.setForeground(TEXTO_SUAVE);
-        etiquetaMensaje.setHorizontalAlignment(SwingConstants.RIGHT);
-
-        pie.add(etiquetaConteo, BorderLayout.WEST);
-        pie.add(etiquetaMensaje, BorderLayout.CENTER);
-        contenedor.add(pie, BorderLayout.SOUTH);
-
+        contenedor.add(centro, BorderLayout.CENTER);
         return contenedor;
     }
 
     private void configurarTabla() {
-        tablaHistorial.setRowHeight(28);
-        tablaHistorial.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        UiTheme.estiloTabla(tablaHistorial);
         tablaHistorial.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tablaHistorial.setAutoCreateRowSorter(true);
-        tablaHistorial.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
-        tablaHistorial.getTableHeader().setReorderingAllowed(false);
 
-        tablaHistorial.getColumnModel().getColumn(0).setPreferredWidth(45);
-        tablaHistorial.getColumnModel().getColumn(1).setPreferredWidth(125);
-        tablaHistorial.getColumnModel().getColumn(2).setPreferredWidth(130);
-        tablaHistorial.getColumnModel().getColumn(3).setPreferredWidth(100);
-        tablaHistorial.getColumnModel().getColumn(4).setPreferredWidth(120);
-        tablaHistorial.getColumnModel().getColumn(5).setPreferredWidth(220);
+        tablaHistorial.getColumnModel().getColumn(0).setPreferredWidth(120);
+        tablaHistorial.getColumnModel().getColumn(1).setPreferredWidth(220);
+        tablaHistorial.getColumnModel().getColumn(2).setPreferredWidth(120);
 
         tablaHistorial.getSelectionModel().addListSelectionListener(e -> {
             if (e.getValueIsAdjusting()) {
@@ -324,9 +329,7 @@ public class ServicioRealizadoView extends JPanel {
         seleccionarTipoServicio(servicio.getIdTipoServicio());
         campoObservaciones.setText(valor(servicio.getObservaciones()));
         campoObservaciones.setCaretPosition(0);
-        etiquetaFecha.setText(servicio.getFechaHora() == null
-                ? " "
-                : FORMATO_FECHA.format(servicio.getFechaHora()));
+        setFecha(servicio.getFechaHora());
     }
 
     public void setPermisos(boolean puedeEditar, boolean puedeEliminar) {
@@ -348,7 +351,8 @@ public class ServicioRealizadoView extends JPanel {
         botonGuardar.setEnabled(puedeEditar);
         botonEliminar.setEnabled(puedeEliminar && editando);
         botonNuevo.setEnabled(puedeEditar);
-        botonGuardar.setText(editando ? "Actualizar observaciones" : "Registrar servicio");
+        botonGenerarComprobante.setEnabled(true);
+        botonGuardar.setText(editando ? "Actualizar observaciones" : "Registrar");
     }
 
     public void setClientes(List<Cliente> lista) {
@@ -388,19 +392,42 @@ public class ServicioRealizadoView extends JPanel {
         modeloHistorial.setRowCount(0);
         for (ServicioRealizado servicio : lista) {
             modeloHistorial.addRow(new Object[]{
-                    servicio.getIdServicioRealizado(),
                     servicio.getFechaHora() == null
                             ? ""
-                            : FORMATO_FECHA.format(servicio.getFechaHora()),
+                            : FORMATO_DIA.format(servicio.getFechaHora()),
                     servicio.getNombreServicio(),
-                    formatearPrecio(servicio.getPrecioBase()),
-                    valor(servicio.getNombreUsuario()),
-                    valor(servicio.getObservaciones())
+                    formatearPrecio(servicio.getPrecioBase())
             });
         }
 
-        etiquetaConteo.setText(lista.size()
-                + (lista.size() == 1 ? " atención" : " atenciones"));
+        Mascota mascota = getMascotaSeleccionada();
+        etiquetaTituloHistorial.setText("Historial de "
+                + (mascota == null ? "la mascota" : mascota.getNombreMascota()));
+
+        StringBuilder texto = new StringBuilder();
+        int mostradas = 0;
+        for (ServicioRealizado servicio : lista) {
+            if (servicio.getObservaciones() == null
+                    || servicio.getObservaciones().isBlank()) {
+                continue;
+            }
+            if (mostradas > 0) {
+                texto.append('\n');
+            }
+            texto.append(servicio.getFechaHora() == null
+                            ? ""
+                            : FORMATO_DIA.format(servicio.getFechaHora()))
+                    .append(": ")
+                    .append(servicio.getObservaciones());
+            mostradas++;
+            if (mostradas == 2) {
+                break;
+            }
+        }
+        areaObservaciones.setText(mostradas == 0
+                ? "Sin observaciones registradas."
+                : texto.toString());
+        areaObservaciones.setCaretPosition(0);
 
         servicioSeleccionado = null;
         tablaHistorial.clearSelection();
@@ -411,8 +438,8 @@ public class ServicioRealizadoView extends JPanel {
         servicioSeleccionado = null;
         tablaHistorial.clearSelection();
         campoObservaciones.setText("");
-        etiquetaFecha.setText("Se registrará con la fecha y hora actual.");
-        botonGuardar.setText("Registrar servicio");
+        campoFecha.setText("Se registrará con la fecha y hora actual.");
+        botonGuardar.setText("Registrar");
         aplicarEstadoControles();
     }
 
@@ -444,12 +471,12 @@ public class ServicioRealizadoView extends JPanel {
     }
 
     public void setFecha(LocalDateTime fecha) {
-        etiquetaFecha.setText(fecha == null ? " " : FORMATO_FECHA.format(fecha));
+        campoFecha.setText(fecha == null ? " " : FORMATO_FECHA.format(fecha));
     }
 
     public void mostrarMensaje(String mensaje, boolean error) {
         etiquetaMensaje.setText(mensaje);
-        etiquetaMensaje.setForeground(error ? ROJO : VERDE);
+        etiquetaMensaje.setForeground(error ? UiTheme.ROJO : UiTheme.VERDE);
     }
 
     public void alCambiarCliente(ActionListener listener) {
@@ -476,6 +503,10 @@ public class ServicioRealizadoView extends JPanel {
         botonNuevo.addActionListener(listener);
     }
 
+    public void alGenerarComprobante(ActionListener listener) {
+        botonGenerarComprobante.addActionListener(listener);
+    }
+
     private void seleccionarTipoServicio(int idTipoServicio) {
         for (int i = 0; i < comboTipo.getItemCount(); i++) {
             TipoServicio tipo = comboTipo.getItemAt(i);
@@ -484,34 +515,6 @@ public class ServicioRealizadoView extends JPanel {
                 return;
             }
         }
-    }
-
-    private static JButton crearBoton(String texto, Color fondo, Color colorTexto) {
-        JButton boton = new JButton(texto);
-        boton.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        boton.setBackground(fondo);
-        boton.setForeground(colorTexto);
-        boton.setFocusPainted(false);
-        boton.setBorderPainted(false);
-        boton.setOpaque(true);
-        boton.setPreferredSize(new Dimension(0, 36));
-        boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        return boton;
-    }
-
-    private static void estilizarCampo(JTextField campo) {
-        campo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        campo.setForeground(TEXTO);
-        campo.setPreferredSize(new Dimension(300, 34));
-        campo.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(209, 213, 219)),
-                new EmptyBorder(6, 8, 6, 8)));
-    }
-
-    private static void estilizarCombo(JComboBox<?> combo) {
-        combo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        combo.setBackground(Color.WHITE);
-        combo.setPreferredSize(new Dimension(300, 34));
     }
 
     private static String formatearPrecio(BigDecimal precio) {

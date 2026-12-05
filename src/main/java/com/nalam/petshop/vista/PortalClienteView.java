@@ -46,7 +46,7 @@ public class PortalClienteView extends JPanel {
     private static final Color TARJETA = Color.WHITE;
     private static final Color TEXTO = new Color(31, 41, 55);
     private static final Color TEXTO_SUAVE = new Color(107, 114, 128);
-    private static final Color AZUL = new Color(37, 99, 235);
+    private static final Color AZUL = new Color(15, 118, 110);
     private static final Color VERDE = new Color(21, 128, 61);
     private static final Color BORDE = new Color(229, 231, 235);
 
@@ -88,7 +88,7 @@ public class PortalClienteView extends JPanel {
     private final JTable tablaMascotas = new JTable(modeloMascotas);
     private final JTable tablaHistorial = new JTable(modeloHistorial);
     private final JTable tablaComprobantes = new JTable(modeloComprobantes);
-    private final JButton botonPdf = crearBoton("Guardar PDF", new Color(17, 24, 39), Color.WHITE);
+    private final JButton botonPdf = crearBoton("Guardar PDF", new Color(15, 118, 110), Color.WHITE);
     private final JLabel etiquetaMensaje = new JLabel(" ");
     private final JTabbedPane pestanas = new JTabbedPane();
 
@@ -244,6 +244,7 @@ public class PortalClienteView extends JPanel {
     }
 
     private void configurarTabla(JTable tabla) {
+        UiTheme.estiloTabla(tabla);
         tabla.setRowHeight(28);
         tabla.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -360,16 +361,7 @@ public class PortalClienteView extends JPanel {
     }
 
     private static JButton crearBoton(String texto, Color fondo, Color colorTexto) {
-        JButton boton = new JButton(texto);
-        boton.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        boton.setBackground(fondo);
-        boton.setForeground(colorTexto);
-        boton.setFocusPainted(false);
-        boton.setBorderPainted(false);
-        boton.setOpaque(true);
-        boton.setPreferredSize(new Dimension(130, 34));
-        boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        return boton;
+        return new BotonRedondeado(texto, fondo, colorTexto, fondo, false);
     }
 
     private static JLabel valorDato() {

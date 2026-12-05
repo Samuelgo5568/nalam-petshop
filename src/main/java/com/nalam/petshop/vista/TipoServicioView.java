@@ -45,7 +45,7 @@ public class TipoServicioView extends JPanel {
     private static final Color TARJETA = Color.WHITE;
     private static final Color TEXTO = new Color(31, 41, 55);
     private static final Color TEXTO_SUAVE = new Color(107, 114, 128);
-    private static final Color AZUL = new Color(37, 99, 235);
+    private static final Color AZUL = new Color(15, 118, 110);
     private static final Color ROJO = new Color(185, 28, 28);
     private static final Color VERDE = new Color(21, 128, 61);
     private static final Color NARANJA = new Color(180, 83, 9);
@@ -265,6 +265,7 @@ public class TipoServicioView extends JPanel {
     }
 
     private void configurarTabla() {
+        UiTheme.estiloTabla(tabla);
         tabla.setRowHeight(28);
         tabla.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -407,16 +408,7 @@ public class TipoServicioView extends JPanel {
     }
 
     private static JButton crearBoton(String texto, Color fondo, Color colorTexto) {
-        JButton boton = new JButton(texto);
-        boton.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        boton.setBackground(fondo);
-        boton.setForeground(colorTexto);
-        boton.setFocusPainted(false);
-        boton.setBorderPainted(false);
-        boton.setOpaque(true);
-        boton.setPreferredSize(new Dimension(0, 36));
-        boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        return boton;
+        return new BotonRedondeado(texto, fondo, colorTexto, fondo, false);
     }
 
     private static void estilizarCampo(JTextField campo) {

@@ -131,6 +131,17 @@ DENEGADO  admin@nalam.com    -> credenciales incorrectas
 
 > En la consola de Windows algunos acentos pueden verse como `?`; en la interfaz Swing se muestran correctamente.
 
+## Interfaz gráfica
+
+La interfaz sigue el diseño de las capturas del documento:
+
+- Tema verde petróleo.
+- Barra lateral con el usuario y su rol.
+- Tarjetas blancas con bordes suaves.
+- Botones redondeados.
+- Tablas con encabezado verde y texto blanco.
+- Pantallas rediseñadas de login, menú principal, clientes, registro de servicios y comprobante.
+
 ## Empaquetado y ejecución
 
 ### Opción 1: JAR ejecutable
@@ -513,6 +524,7 @@ NalamPetshop/
 │       │   ├── PruebaVistaUsuario.java
 │       │   ├── PruebaPortalCliente.java
 │       │   ├── PruebaVistaPortalCliente.java
+│       │   ├── PruebaVistaLoginMenu.java
 │       │   ├── controlador/
 │       │   │   ├── LoginController.java
 │       │   │   ├── MenuController.java
@@ -550,6 +562,10 @@ NalamPetshop/
 │       │   │   ├── ComprobantePDF.java
 │       │   │   └── ConsultaPDF.java
 │       │   └── vista/
+│       │       ├── BotonRedondeado.java
+│       │       ├── CampoTextoPlaceholder.java
+│       │       ├── PanelRedondeado.java
+│       │       ├── UiTheme.java
 │       │       ├── LoginView.java
 │       │       ├── MenuView.java
 │       │       ├── ClienteView.java
@@ -568,7 +584,7 @@ NalamPetshop/
 
 ## Pruebas finales
 
-Se ejecutaron las 18 pruebas del proyecto:
+Se ejecutaron las 19 pruebas del proyecto:
 
 ```text
 PruebaConexion
@@ -589,6 +605,7 @@ PruebaVistaComprobante
 PruebaVistaConsulta
 PruebaVistaUsuario
 PruebaVistaPortalCliente
+PruebaVistaLoginMenu
 ```
 
 Resultado:

@@ -31,7 +31,8 @@ public class ClienteController {
         this.dao = new ClienteDAO();
         this.alVerMascotas = alVerMascotas;
 
-        vista.alGuardar(e -> guardar());
+        vista.alGuardar(e -> guardar(false));
+        vista.alActualizar(e -> guardar(true));
         vista.alEliminar(e -> eliminar());
         vista.alVerMascotas(e -> verMascotas());
         vista.alLimpiar(e -> vista.limpiarFormulario());
@@ -79,7 +80,7 @@ public class ClienteController {
         }
     }
 
-    private void guardar() {
+    private void guardar(boolean actualizar) {
         String identificacion = vista.getIdentificacion();
         String nombre = vista.getNombre();
         String apellidos = vista.getApellidos();
@@ -94,9 +95,15 @@ public class ClienteController {
         }
 
         Cliente seleccionado = vista.getClienteSeleccionado();
+        if (actualizar && seleccionado == null) {
+            vista.mostrarMensaje("Selecciona un cliente de la tabla para actualizar.", true);
+            return;
+        }
+
+        boolean esNuevo = !actualizar;
         Cliente cliente = new Cliente();
 
-        if (seleccionado != null) {
+        if (!esNuevo) {
             cliente.setIdCliente(seleccionado.getIdCliente());
         }
 
@@ -108,7 +115,7 @@ public class ClienteController {
         cliente.setCorreo(correo);
 
         try {
-            Integer idExcluir = seleccionado == null ? null : seleccionado.getIdCliente();
+            Integer idExcluir = esNuevo ? null : seleccionado.getIdCliente();
 
             if (dao.existeIdentificacion(identificacion, idExcluir)) {
                 vista.mostrarMensaje("La identificación ya está registrada.", true);
@@ -119,8 +126,6 @@ public class ClienteController {
                 vista.mostrarMensaje("El correo electrónico ya está registrado.", true);
                 return;
             }
-
-            boolean esNuevo = seleccionado == null;
 
             if (esNuevo) {
                 dao.insertar(cliente);
