@@ -64,7 +64,7 @@ public class UsuarioView extends JPanel {
     private final JButton botonVerTodos = crearBoton("Ver todos", new Color(229, 231, 235), TEXTO);
 
     private final DefaultTableModel modelo = new DefaultTableModel(
-            new Object[]{"ID", "Nombre", "Correo", "Rol", "Cliente"}, 0) {
+            new Object[]{"ID", "Nombre", "Correo", "Rol"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -103,12 +103,16 @@ public class UsuarioView extends JPanel {
         titulo.setFont(new Font("Segoe UI", Font.BOLD, 26));
         titulo.setForeground(TEXTO);
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                titulo.getPreferredSize().height));
 
         JLabel subtitulo = new JLabel(
                 "Administra las cuentas, los roles y el acceso de los clientes al sistema.");
         subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         subtitulo.setForeground(TEXTO_SUAVE);
         subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        subtitulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                subtitulo.getPreferredSize().height));
 
         panel.add(titulo);
         panel.add(Box.createRigidArea(new Dimension(0, 6)));
@@ -175,7 +179,7 @@ public class UsuarioView extends JPanel {
         gbc.insets = new Insets(0, 0, 12, 0);
         tarjeta.add(etiquetaAyudaClave, gbc);
 
-        JPanel botones = new JPanel(new GridLayout(0, 1, 0, 8));
+        JPanel botones = new JPanel(new GridLayout(1, 3, 6, 0));
         botones.setOpaque(false);
         botones.add(botonGuardar);
         botones.add(botonEliminar);
@@ -222,12 +226,11 @@ public class UsuarioView extends JPanel {
         labelBuscar.setForeground(TEXTO);
 
         estilizarCampo(campoBusqueda);
-        campoBusqueda.setPreferredSize(new Dimension(250, 34));
+        campoBusqueda.setPreferredSize(new Dimension(180, 34));
 
         barraBusqueda.add(labelBuscar);
         barraBusqueda.add(campoBusqueda);
         barraBusqueda.add(botonBuscar);
-        barraBusqueda.add(botonVerTodos);
         contenedor.add(barraBusqueda, BorderLayout.NORTH);
 
         JScrollPane scroll = new JScrollPane(tabla);
@@ -255,17 +258,16 @@ public class UsuarioView extends JPanel {
     private void configurarTabla() {
         UiTheme.estiloTabla(tabla);
         tabla.setRowHeight(28);
-        tabla.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        tabla.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabla.setAutoCreateRowSorter(true);
         tabla.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
         tabla.getTableHeader().setReorderingAllowed(false);
 
-        tabla.getColumnModel().getColumn(0).setPreferredWidth(45);
-        tabla.getColumnModel().getColumn(1).setPreferredWidth(170);
-        tabla.getColumnModel().getColumn(2).setPreferredWidth(210);
-        tabla.getColumnModel().getColumn(3).setPreferredWidth(150);
-        tabla.getColumnModel().getColumn(4).setPreferredWidth(180);
+        tabla.getColumnModel().getColumn(0).setPreferredWidth(40);
+        tabla.getColumnModel().getColumn(1).setPreferredWidth(145);
+        tabla.getColumnModel().getColumn(2).setPreferredWidth(175);
+        tabla.getColumnModel().getColumn(3).setPreferredWidth(100);
 
         tabla.getSelectionModel().addListSelectionListener(e -> {
             if (e.getValueIsAdjusting()) {
@@ -328,8 +330,7 @@ public class UsuarioView extends JPanel {
                     usuario.getIdUsuario(),
                     usuario.getNombre(),
                     usuario.getCorreo(),
-                    usuario.getNombreRol(),
-                    valor(usuario.getNombreCliente())
+                    usuario.getNombreRol()
             });
         }
 

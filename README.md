@@ -142,6 +142,17 @@ La interfaz sigue el diseño de las capturas del documento:
 - Tablas con encabezado verde y texto blanco.
 - Pantallas rediseñadas de login, menú principal, clientes, registro de servicios y comprobante.
 
+## Capturas del sistema
+
+Las capturas reales de la aplicación están en:
+
+```text
+capturas/
+```
+
+Se generan con la clase `com.nalam.petshop.CapturadorPantallas` y se guardan
+en formato PNG a escala 2×.
+
 ## Empaquetado y ejecución
 
 ### Opción 1: JAR ejecutable
@@ -499,6 +510,22 @@ Portal del cliente: OK
 ```text
 NalamPetshop/
 ├── .gitignore
+├── capturas/
+│   ├── 01-login.png
+│   ├── 02-menu-principal.png
+│   ├── 03-clientes.png
+│   ├── 04-mascotas.png
+│   ├── 05-tipos-servicio.png
+│   ├── 06-servicios.png
+│   ├── 07-comprobantes.png
+│   ├── 08-comprobante-detalle.png
+│   ├── 09-consultas.png
+│   ├── 10-usuarios.png
+│   ├── 11-portal-cliente-datos.png
+│   ├── 12-portal-cliente-mascotas.png
+│   ├── 13-portal-cliente-historial.png
+│   ├── 14-portal-cliente-comprobantes.png
+│   └── README.md
 ├── database/
 │   └── nalam_petshop.sql
 ├── ejecutar.bat
@@ -525,6 +552,7 @@ NalamPetshop/
 │       │   ├── PruebaPortalCliente.java
 │       │   ├── PruebaVistaPortalCliente.java
 │       │   ├── PruebaVistaLoginMenu.java
+│       │   ├── CapturadorPantallas.java
 │       │   ├── controlador/
 │       │   │   ├── LoginController.java
 │       │   │   ├── MenuController.java

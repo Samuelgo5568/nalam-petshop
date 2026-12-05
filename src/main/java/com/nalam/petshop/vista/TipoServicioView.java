@@ -64,7 +64,7 @@ public class TipoServicioView extends JPanel {
     private final JButton botonVerTodos = crearBoton("Ver todos", new Color(229, 231, 235), TEXTO);
 
     private final DefaultTableModel modelo = new DefaultTableModel(
-            new Object[]{"ID", "Servicio", "Descripción", "Precio base"}, 0) {
+            new Object[]{"ID", "Servicio", "Precio"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -103,12 +103,16 @@ public class TipoServicioView extends JPanel {
         titulo.setFont(new Font("Segoe UI", Font.BOLD, 26));
         titulo.setForeground(TEXTO);
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                titulo.getPreferredSize().height));
 
         JLabel subtitulo = new JLabel(
                 "Administra el catálogo de servicios y los precios base de Nalam Pet Shop.");
         subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         subtitulo.setForeground(TEXTO_SUAVE);
         subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        subtitulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                subtitulo.getPreferredSize().height));
 
         etiquetaSoloLectura.setFont(new Font("Segoe UI", Font.BOLD, 12));
         etiquetaSoloLectura.setForeground(NARANJA);
@@ -182,7 +186,7 @@ public class TipoServicioView extends JPanel {
         fila = agregarCampo(tarjeta, gbc, fila,
                 "Precio base * (ej. 25000.00)", campoPrecio);
 
-        JPanel botones = new JPanel(new GridLayout(0, 1, 0, 8));
+        JPanel botones = new JPanel(new GridLayout(1, 3, 6, 0));
         botones.setOpaque(false);
         botones.add(botonGuardar);
         botones.add(botonEliminar);
@@ -239,7 +243,6 @@ public class TipoServicioView extends JPanel {
         barraBusqueda.add(labelBuscar);
         barraBusqueda.add(campoBusqueda);
         barraBusqueda.add(botonBuscar);
-        barraBusqueda.add(botonVerTodos);
         contenedor.add(barraBusqueda, BorderLayout.NORTH);
 
         JScrollPane scroll = new JScrollPane(tabla);
@@ -267,16 +270,15 @@ public class TipoServicioView extends JPanel {
     private void configurarTabla() {
         UiTheme.estiloTabla(tabla);
         tabla.setRowHeight(28);
-        tabla.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        tabla.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabla.setAutoCreateRowSorter(true);
         tabla.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
         tabla.getTableHeader().setReorderingAllowed(false);
 
-        tabla.getColumnModel().getColumn(0).setPreferredWidth(45);
-        tabla.getColumnModel().getColumn(1).setPreferredWidth(160);
-        tabla.getColumnModel().getColumn(2).setPreferredWidth(330);
-        tabla.getColumnModel().getColumn(3).setPreferredWidth(120);
+        tabla.getColumnModel().getColumn(0).setPreferredWidth(40);
+        tabla.getColumnModel().getColumn(1).setPreferredWidth(210);
+        tabla.getColumnModel().getColumn(2).setPreferredWidth(110);
 
         tabla.getSelectionModel().addListSelectionListener(e -> {
             if (e.getValueIsAdjusting()) {
@@ -318,7 +320,6 @@ public class TipoServicioView extends JPanel {
             modelo.addRow(new Object[]{
                     servicio.getIdTipoServicio(),
                     servicio.getNombreServicio(),
-                    valor(servicio.getDescripcion()),
                     formatearPrecio(servicio.getPrecioBase())
             });
         }

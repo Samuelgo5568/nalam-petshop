@@ -9,6 +9,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 import java.awt.Color;
 import java.awt.Component;
@@ -50,11 +51,17 @@ public class LoginView extends JFrame {
         titulo.setFont(new Font("Segoe UI", Font.BOLD, 24));
         titulo.setForeground(UiTheme.TEAL);
         titulo.setAlignmentX(Component.CENTER_ALIGNMENT);
+        titulo.setHorizontalAlignment(SwingConstants.CENTER);
+        titulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                titulo.getPreferredSize().height));
 
         JLabel subtitulo = new JLabel("Sistema de gestión de servicios");
         subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         subtitulo.setForeground(UiTheme.TEXTO_SUAVE);
         subtitulo.setAlignmentX(Component.CENTER_ALIGNMENT);
+        subtitulo.setHorizontalAlignment(SwingConstants.CENTER);
+        subtitulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                subtitulo.getPreferredSize().height));
 
         tarjeta.add(titulo);
         tarjeta.add(Box.createRigidArea(new Dimension(0, 6)));

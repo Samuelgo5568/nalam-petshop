@@ -123,12 +123,16 @@ public class PortalClienteView extends JPanel {
         titulo.setFont(new Font("Segoe UI", Font.BOLD, 26));
         titulo.setForeground(TEXTO);
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                titulo.getPreferredSize().height));
 
         JLabel subtitulo = new JLabel(
                 "Consulta tu información, tus mascotas, tu historial y tus comprobantes.");
         subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         subtitulo.setForeground(TEXTO_SUAVE);
         subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        subtitulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                subtitulo.getPreferredSize().height));
 
         panel.add(titulo);
         panel.add(Box.createRigidArea(new Dimension(0, 6)));
@@ -193,6 +197,7 @@ public class PortalClienteView extends JPanel {
         JLabel label = new JLabel(etiqueta);
         label.setFont(new Font("Segoe UI", Font.BOLD, 12));
         label.setForeground(TEXTO);
+        label.setPreferredSize(new Dimension(170, 24));
         panel.add(label, gbc);
 
         gbc.gridx = 1;

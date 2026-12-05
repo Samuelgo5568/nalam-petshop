@@ -101,11 +101,15 @@ public class ServicioRealizadoView extends JPanel {
 
         JLabel titulo = UiTheme.titulo("Registrar servicio realizado");
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                titulo.getPreferredSize().height));
 
         JLabel subtitulo = UiTheme.subtitulo(
                 "Registra la atención de una mascota y consulta su historial.");
         subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        subtitulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                subtitulo.getPreferredSize().height));
 
         etiquetaSoloLectura.setFont(new Font("Segoe UI", Font.BOLD, 11));
         etiquetaSoloLectura.setForeground(UiTheme.AMARILLO);
@@ -172,8 +176,10 @@ public class ServicioRealizadoView extends JPanel {
         campoObservaciones.setWrapStyleWord(true);
         campoObservaciones.setBorder(new EmptyBorder(6, 8, 6, 8));
 
+        campoObservaciones.setRows(3);
         JScrollPane scrollObservaciones = new JScrollPane(campoObservaciones);
-        scrollObservaciones.setPreferredSize(new Dimension(300, 78));
+        scrollObservaciones.setPreferredSize(new Dimension(300, 70));
+        scrollObservaciones.setMinimumSize(new Dimension(300, 70));
         scrollObservaciones.setBorder(javax.swing.BorderFactory.createLineBorder(
                 UiTheme.ENTRADA_BORDE));
 
@@ -189,7 +195,10 @@ public class ServicioRealizadoView extends JPanel {
         panelFecha.setLayout(new BoxLayout(panelFecha, BoxLayout.Y_AXIS));
         panelFecha.setOpaque(false);
         JLabel labelFecha = UiTheme.etiquetaCampo("Fecha y hora");
+        labelFecha.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         labelFecha.setAlignmentX(Component.LEFT_ALIGNMENT);
+        labelFecha.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                labelFecha.getPreferredSize().height));
         campoFecha.setAlignmentX(Component.LEFT_ALIGNMENT);
         campoFecha.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
         panelFecha.add(labelFecha);
@@ -200,7 +209,10 @@ public class ServicioRealizadoView extends JPanel {
         panelValor.setLayout(new BoxLayout(panelValor, BoxLayout.Y_AXIS));
         panelValor.setOpaque(false);
         JLabel labelValor = UiTheme.etiquetaCampo("Valor (COP)");
+        labelValor.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         labelValor.setAlignmentX(Component.LEFT_ALIGNMENT);
+        labelValor.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                labelValor.getPreferredSize().height));
         campoPrecio.setAlignmentX(Component.LEFT_ALIGNMENT);
         campoPrecio.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
         panelValor.add(labelValor);
@@ -438,7 +450,7 @@ public class ServicioRealizadoView extends JPanel {
         servicioSeleccionado = null;
         tablaHistorial.clearSelection();
         campoObservaciones.setText("");
-        campoFecha.setText("Se registrará con la fecha y hora actual.");
+        campoFecha.setText("Fecha actual");
         botonGuardar.setText("Registrar");
         aplicarEstadoControles();
     }

@@ -16,6 +16,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
+import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -231,6 +232,7 @@ public class MenuView extends JFrame {
         boton.setBorderPainted(false);
         boton.setContentAreaFilled(true);
         boton.setOpaque(true);
+        boton.setUI(new BasicButtonUI());
         boton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         boton.putClientProperty("clave", clave);
         boton.putClientProperty("activo", false);
@@ -292,12 +294,16 @@ public class MenuView extends JFrame {
         titulo.setFont(UiTheme.TITULO_GRANDE);
         titulo.setForeground(UiTheme.TEXTO);
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                titulo.getPreferredSize().height));
 
         JLabel subtitulo = new JLabel(
                 "Seleccione un módulo del menú o consulte el resumen del día.");
         subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         subtitulo.setForeground(UiTheme.TEXTO_SUAVE);
         subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        subtitulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                subtitulo.getPreferredSize().height));
 
         encabezado.add(titulo);
         encabezado.add(Box.createRigidArea(new Dimension(0, 5)));

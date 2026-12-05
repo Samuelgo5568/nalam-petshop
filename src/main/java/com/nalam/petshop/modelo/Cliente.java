@@ -89,6 +89,6 @@ public class Cliente {
 
     @Override
     public String toString() {
-        return getNombreCompleto() + " - " + identificacion;
+        return getNombreCompleto();
     }
 }

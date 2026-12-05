@@ -55,7 +55,7 @@ public class ConsultaView extends JPanel {
     private static final Color BORDE = new Color(229, 231, 235);
 
     private static final DateTimeFormatter FORMATO_FECHA =
-            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+            DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final JComboBox<Object> comboCliente = new JComboBox<>();
     private final JComboBox<Object> comboMascota = new JComboBox<>();
@@ -71,8 +71,7 @@ public class ConsultaView extends JPanel {
     private final JLabel etiquetaFacturado = valorTarjeta();
 
     private final DefaultTableModel modeloHistorial = new DefaultTableModel(
-            new Object[]{"Fecha", "Cliente", "Mascota", "Servicio",
-                    "Precio", "Comprobante", "Total pagado", "Atendido por"}, 0) {
+            new Object[]{"Fecha", "Cliente", "Mascota", "Servicio", "Total"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -80,7 +79,7 @@ public class ConsultaView extends JPanel {
     };
 
     private final DefaultTableModel modeloResumen = new DefaultTableModel(
-            new Object[]{"Tipo de servicio", "Atenciones", "Total facturado"}, 0) {
+            new Object[]{"Servicio", "Atenc.", "Facturado"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -117,12 +116,16 @@ public class ConsultaView extends JPanel {
         titulo.setFont(new Font("Segoe UI", Font.BOLD, 26));
         titulo.setForeground(TEXTO);
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                titulo.getPreferredSize().height));
 
         JLabel subtitulo = new JLabel(
                 "Consulta atenciones por cliente o mascota y revisa la facturación por servicio.");
         subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         subtitulo.setForeground(TEXTO_SUAVE);
         subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        subtitulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                subtitulo.getPreferredSize().height));
 
         panel.add(titulo);
         panel.add(Box.createRigidArea(new Dimension(0, 6)));
@@ -242,7 +245,6 @@ public class ConsultaView extends JPanel {
         etiquetaConteo.setHorizontalAlignment(SwingConstants.RIGHT);
 
         encabezadoHistorial.add(tituloHistorial, BorderLayout.WEST);
-        encabezadoHistorial.add(etiquetaConteo, BorderLayout.EAST);
         panelHistorial.add(encabezadoHistorial, BorderLayout.NORTH);
 
         JScrollPane scrollHistorial = new JScrollPane(tablaHistorial);
@@ -276,18 +278,17 @@ public class ConsultaView extends JPanel {
         configurarTabla(tablaHistorial);
         configurarTabla(tablaResumen);
 
-        tablaHistorial.getColumnModel().getColumn(0).setPreferredWidth(120);
-        tablaHistorial.getColumnModel().getColumn(1).setPreferredWidth(150);
-        tablaHistorial.getColumnModel().getColumn(2).setPreferredWidth(100);
-        tablaHistorial.getColumnModel().getColumn(3).setPreferredWidth(130);
-        tablaHistorial.getColumnModel().getColumn(4).setPreferredWidth(90);
-        tablaHistorial.getColumnModel().getColumn(5).setPreferredWidth(90);
-        tablaHistorial.getColumnModel().getColumn(6).setPreferredWidth(100);
-        tablaHistorial.getColumnModel().getColumn(7).setPreferredWidth(130);
+        tablaHistorial.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        tablaHistorial.getColumnModel().getColumn(0).setPreferredWidth(85);
+        tablaHistorial.getColumnModel().getColumn(1).setPreferredWidth(120);
+        tablaHistorial.getColumnModel().getColumn(2).setPreferredWidth(75);
+        tablaHistorial.getColumnModel().getColumn(3).setPreferredWidth(100);
+        tablaHistorial.getColumnModel().getColumn(4).setPreferredWidth(80);
 
-        tablaResumen.getColumnModel().getColumn(0).setPreferredWidth(160);
-        tablaResumen.getColumnModel().getColumn(1).setPreferredWidth(80);
-        tablaResumen.getColumnModel().getColumn(2).setPreferredWidth(110);
+        tablaResumen.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        tablaResumen.getColumnModel().getColumn(0).setPreferredWidth(150);
+        tablaResumen.getColumnModel().getColumn(1).setPreferredWidth(70);
+        tablaResumen.getColumnModel().getColumn(2).setPreferredWidth(100);
     }
 
     private void configurarTabla(JTable tabla) {
@@ -391,12 +392,7 @@ public class ConsultaView extends JPanel {
                     registro.getNombreCliente(),
                     registro.getNombreMascota(),
                     registro.getNombreServicio(),
-                    formatearPrecio(registro.getPrecioBase()),
-                    registro.getIdComprobante() == null
-                            ? "Sin comprobante"
-                            : "#" + registro.getIdComprobante(),
-                    formatearPrecio(registro.getTotalPagado()),
-                    registro.getNombreUsuario()
+                    formatearPrecio(registro.getTotalPagado())
             });
         }
 

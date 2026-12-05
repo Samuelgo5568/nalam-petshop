@@ -64,7 +64,7 @@ public class MascotaView extends JPanel {
     private final JComboBox<Object> comboFiltro = new JComboBox<>();
 
     private final DefaultTableModel modelo = new DefaultTableModel(
-            new Object[]{"ID", "Mascota", "Especie", "Raza", "Edad", "Dueño"}, 0) {
+            new Object[]{"ID", "Mascota", "Especie", "Dueño"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -100,12 +100,16 @@ public class MascotaView extends JPanel {
         titulo.setFont(new Font("Segoe UI", Font.BOLD, 26));
         titulo.setForeground(TEXTO);
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                titulo.getPreferredSize().height));
 
         JLabel subtitulo = new JLabel(
                 "Administra las mascotas de cada cliente y consulta su información.");
         subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         subtitulo.setForeground(TEXTO_SUAVE);
         subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        subtitulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                subtitulo.getPreferredSize().height));
 
         panel.add(titulo);
         panel.add(Box.createRigidArea(new Dimension(0, 6)));
@@ -167,7 +171,7 @@ public class MascotaView extends JPanel {
         fila = agregarCampo(tarjeta, gbc, fila, "Raza", campoRaza);
         fila = agregarCampo(tarjeta, gbc, fila, "Edad (años)", campoEdad);
 
-        JPanel botones = new JPanel(new GridLayout(0, 1, 0, 8));
+        JPanel botones = new JPanel(new GridLayout(1, 3, 6, 0));
         botones.setOpaque(false);
         botones.add(botonGuardar);
         botones.add(botonEliminar);
@@ -228,7 +232,6 @@ public class MascotaView extends JPanel {
         filaBusqueda.add(labelBuscar);
         filaBusqueda.add(campoBusqueda);
         filaBusqueda.add(botonBuscar);
-        filaBusqueda.add(botonVerTodos);
 
         JPanel filaFiltro = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         filaFiltro.setOpaque(false);
@@ -273,18 +276,16 @@ public class MascotaView extends JPanel {
     private void configurarTabla() {
         UiTheme.estiloTabla(tabla);
         tabla.setRowHeight(28);
-        tabla.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        tabla.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabla.setAutoCreateRowSorter(true);
         tabla.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
         tabla.getTableHeader().setReorderingAllowed(false);
 
-        tabla.getColumnModel().getColumn(0).setPreferredWidth(45);
-        tabla.getColumnModel().getColumn(1).setPreferredWidth(130);
+        tabla.getColumnModel().getColumn(0).setPreferredWidth(40);
+        tabla.getColumnModel().getColumn(1).setPreferredWidth(120);
         tabla.getColumnModel().getColumn(2).setPreferredWidth(90);
-        tabla.getColumnModel().getColumn(3).setPreferredWidth(120);
-        tabla.getColumnModel().getColumn(4).setPreferredWidth(60);
-        tabla.getColumnModel().getColumn(5).setPreferredWidth(180);
+        tabla.getColumnModel().getColumn(3).setPreferredWidth(190);
 
         tabla.getSelectionModel().addListSelectionListener(e -> {
             if (e.getValueIsAdjusting()) {
@@ -342,8 +343,6 @@ public class MascotaView extends JPanel {
                     mascota.getIdMascota(),
                     mascota.getNombreMascota(),
                     mascota.getEspecie(),
-                    valor(mascota.getRaza()),
-                    mascota.getEdad() == null ? "" : mascota.getEdad(),
                     valor(mascota.getNombreCliente())
             });
         }

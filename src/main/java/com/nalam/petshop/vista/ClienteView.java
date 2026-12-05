@@ -84,11 +84,15 @@ public class ClienteView extends JPanel {
 
         JLabel titulo = UiTheme.titulo("Gestión de clientes");
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                titulo.getPreferredSize().height));
 
         JLabel subtitulo = UiTheme.subtitulo(
                 "Administra la información de los clientes de Nalam Pet Shop.");
         subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        subtitulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                subtitulo.getPreferredSize().height));
 
         panel.add(titulo);
         panel.add(Box.createRigidArea(new Dimension(0, 4)));

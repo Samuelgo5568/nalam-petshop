@@ -57,6 +57,6 @@ public class TipoServicio {
 
     @Override
     public String toString() {
-        return nombreServicio + " - $" + precioBase;
+        return nombreServicio;
     }
 }

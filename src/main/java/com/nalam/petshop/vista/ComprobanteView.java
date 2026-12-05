@@ -35,6 +35,8 @@ import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -61,6 +63,8 @@ public class ComprobanteView extends JPanel {
 
     private static final DateTimeFormatter FORMATO_FECHA =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final DateTimeFormatter FORMATO_DIA =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final JComboBox<ServicioRealizado> comboPendiente = new JComboBox<>();
 
@@ -88,7 +92,7 @@ public class ComprobanteView extends JPanel {
             "Ver todos", new Color(229, 231, 235), TEXTO);
 
     private final DefaultTableModel modeloComprobantes = new DefaultTableModel(
-            new Object[]{"ID", "Emisión", "Cliente", "Mascota", "Servicio", "Total"}, 0) {
+            new Object[]{"ID", "Fecha", "Cliente", "Total"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -157,12 +161,16 @@ public class ComprobanteView extends JPanel {
         titulo.setFont(new Font("Segoe UI", Font.BOLD, 26));
         titulo.setForeground(TEXTO);
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                titulo.getPreferredSize().height));
 
         JLabel subtitulo = new JLabel(
                 "Genera el comprobante de una atención, ajústalo y expórtalo a PDF.");
         subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         subtitulo.setForeground(TEXTO_SUAVE);
         subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        subtitulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                subtitulo.getPreferredSize().height));
 
         etiquetaModo.setFont(new Font("Segoe UI", Font.BOLD, 12));
         etiquetaModo.setForeground(NARANJA);
@@ -195,10 +203,14 @@ public class ComprobanteView extends JPanel {
 
         JLabel titulo = UiTheme.titulo("Comprobante de servicio");
         titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        titulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                titulo.getPreferredSize().height));
         JLabel subtitulo = UiTheme.subtitulo(
                 "Comprobante generado como respaldo de la atención.");
         subtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         subtitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        subtitulo.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                subtitulo.getPreferredSize().height));
 
         encabezado.add(titulo);
         encabezado.add(Box.createRigidArea(new Dimension(0, 4)));
@@ -377,10 +389,6 @@ public class ComprobanteView extends JPanel {
         botones.add(botonActualizarTotal);
         botones.add(botonEliminar);
         botones.add(botonPdf);
-        botones.add(botonVer);
-        botones.add(botonLimpiar);
-
-        botonVer.addActionListener(e -> mostrarDetalleSeleccionado());
 
         gbc.gridy = 7;
         gbc.insets = new Insets(4, 0, 0, 0);
@@ -409,34 +417,10 @@ public class ComprobanteView extends JPanel {
         gbc.insets = new Insets(0, 0, 4, 8);
 
         agregarDetalle(detalles, gbc, "Cliente:", etiquetaCliente);
-        agregarDetalle(detalles, gbc, "Identificación:", etiquetaIdentificacion);
         agregarDetalle(detalles, gbc, "Mascota:", etiquetaMascota);
         agregarDetalle(detalles, gbc, "Servicio:", etiquetaServicio);
         agregarDetalle(detalles, gbc, "Fecha servicio:", etiquetaFechaServicio);
         agregarDetalle(detalles, gbc, "Precio base:", etiquetaPrecioBase);
-
-        gbc.gridx = 0;
-        gbc.gridy++;
-        gbc.gridwidth = 2;
-        gbc.weightx = 1;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = new Insets(4, 0, 4, 0);
-
-        JLabel labelDescripcion = new JLabel("Descripción:");
-        labelDescripcion.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        labelDescripcion.setForeground(TEXTO);
-        detalles.add(labelDescripcion, gbc);
-
-        gbc.gridy++;
-        areaDescripcion.setEditable(false);
-        areaDescripcion.setLineWrap(true);
-        areaDescripcion.setWrapStyleWord(true);
-        areaDescripcion.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        areaDescripcion.setForeground(TEXTO_SUAVE);
-        areaDescripcion.setBackground(TARJETA);
-        areaDescripcion.setBorder(null);
-        areaDescripcion.setRows(3);
-        detalles.add(areaDescripcion, gbc);
 
         return detalles;
     }
@@ -474,12 +458,11 @@ public class ComprobanteView extends JPanel {
         labelBuscar.setForeground(TEXTO);
 
         estilizarCampo(campoBusqueda);
-        campoBusqueda.setPreferredSize(new Dimension(250, 34));
+        campoBusqueda.setPreferredSize(new Dimension(180, 34));
 
         barraBusqueda.add(labelBuscar);
         barraBusqueda.add(campoBusqueda);
         barraBusqueda.add(botonBuscar);
-        barraBusqueda.add(botonVerTodos);
         panelTabla.add(barraBusqueda, BorderLayout.NORTH);
 
         JScrollPane scrollTabla = new JScrollPane(tablaComprobantes);
@@ -510,6 +493,8 @@ public class ComprobanteView extends JPanel {
         panelPreview.add(tituloPreview, BorderLayout.NORTH);
 
         areaVistaPrevia.setEditable(false);
+        areaVistaPrevia.setLineWrap(true);
+        areaVistaPrevia.setWrapStyleWord(true);
         areaVistaPrevia.setFont(new Font("Consolas", Font.PLAIN, 12));
         areaVistaPrevia.setForeground(TEXTO);
         areaVistaPrevia.setBackground(Color.WHITE);
@@ -517,10 +502,12 @@ public class ComprobanteView extends JPanel {
 
         JScrollPane scrollPreview = new JScrollPane(areaVistaPrevia);
         scrollPreview.setBorder(BorderFactory.createLineBorder(BORDE));
+        scrollPreview.setHorizontalScrollBarPolicy(
+                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         panelPreview.add(scrollPreview, BorderLayout.CENTER);
 
         JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, panelTabla, panelPreview);
-        split.setResizeWeight(0.48);
+        split.setResizeWeight(0.64);
         split.setDividerSize(8);
         split.setBorder(null);
         split.setOpaque(false);
@@ -529,19 +516,17 @@ public class ComprobanteView extends JPanel {
 
     private void configurarTabla() {
         UiTheme.estiloTabla(tablaComprobantes);
-        tablaComprobantes.setRowHeight(28);
-        tablaComprobantes.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        tablaComprobantes.setRowHeight(26);
+        tablaComprobantes.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         tablaComprobantes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tablaComprobantes.setAutoCreateRowSorter(true);
         tablaComprobantes.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
         tablaComprobantes.getTableHeader().setReorderingAllowed(false);
 
-        tablaComprobantes.getColumnModel().getColumn(0).setPreferredWidth(45);
-        tablaComprobantes.getColumnModel().getColumn(1).setPreferredWidth(120);
-        tablaComprobantes.getColumnModel().getColumn(2).setPreferredWidth(150);
-        tablaComprobantes.getColumnModel().getColumn(3).setPreferredWidth(100);
-        tablaComprobantes.getColumnModel().getColumn(4).setPreferredWidth(130);
-        tablaComprobantes.getColumnModel().getColumn(5).setPreferredWidth(100);
+        tablaComprobantes.getColumnModel().getColumn(0).setPreferredWidth(50);
+        tablaComprobantes.getColumnModel().getColumn(1).setPreferredWidth(105);
+        tablaComprobantes.getColumnModel().getColumn(2).setPreferredWidth(210);
+        tablaComprobantes.getColumnModel().getColumn(3).setPreferredWidth(110);
 
         tablaComprobantes.getSelectionModel().addListSelectionListener(e -> {
             if (e.getValueIsAdjusting() || actualizandoSeleccion) {
@@ -564,6 +549,15 @@ public class ComprobanteView extends JPanel {
                 mostrarComprobante(comprobanteSeleccionado);
                 campoTotal.setText(comprobanteSeleccionado.getTotalPagado().toPlainString());
                 aplicarEstadoControles();
+            }
+        });
+
+        tablaComprobantes.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2) {
+                    mostrarDetalleSeleccionado();
+                }
             }
         });
     }
@@ -694,8 +688,6 @@ public class ComprobanteView extends JPanel {
         botonActualizarTotal.setEnabled(puedeGestionar && hayComprobante);
         botonEliminar.setEnabled(puedeGestionar && hayComprobante);
         botonPdf.setEnabled(hayComprobante);
-        botonVer.setEnabled(hayComprobante);
-        botonLimpiar.setEnabled(true);
     }
 
     public void setPendientes(List<ServicioRealizado> lista) {
@@ -734,10 +726,10 @@ public class ComprobanteView extends JPanel {
         for (Comprobante comprobante : lista) {
             modeloComprobantes.addRow(new Object[]{
                     comprobante.getIdComprobante(),
-                    formatearFecha(comprobante.getFechaEmision()),
+                    comprobante.getFechaEmision() == null
+                            ? ""
+                            : FORMATO_DIA.format(comprobante.getFechaEmision()),
                     comprobante.getNombreCliente(),
-                    comprobante.getNombreMascota(),
-                    comprobante.getNombreServicio(),
                     formatearPrecio(comprobante.getTotalPagado())
             });
         }
@@ -749,7 +741,8 @@ public class ComprobanteView extends JPanel {
         tablaComprobantes.clearSelection();
         actualizandoSeleccion = false;
         comprobanteSeleccionado = null;
-        areaVistaPrevia.setText("");
+        areaVistaPrevia.setText(
+                "Selecciona un comprobante de la tabla para ver la vista previa.");
         aplicarEstadoControles();
     }
 
@@ -799,7 +792,8 @@ public class ComprobanteView extends JPanel {
         comprobanteSeleccionado = null;
         limpiarDetallePendiente();
         campoTotal.setText("");
-        areaVistaPrevia.setText("");
+        areaVistaPrevia.setText(
+                "Selecciona un comprobante de la tabla para ver la vista previa.");
         cardLayout.show(panelCartas, "gestion");
         aplicarEstadoControles();
     }
